@@ -1,7 +1,8 @@
 import "./style.css";
 import { basicSetup, EditorView } from "codemirror";
 import { javascript } from "@codemirror/lang-javascript";
-import ts from "typescript";
+import { compileScenario } from "./compiler.ts";
+import type { ActorMethod } from "../core/actor-methods.ts";
 import { lessons } from "../lessons/lessons.ts";
 import { observedMilestones } from "../lessons/progress.ts";
 import type { Milestone } from "../lessons/progress.ts";
@@ -49,6 +50,7 @@ let state: WorldState | undefined,
   serial = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let queuedSteps = 0;
+let actorMethods: Record<string, ActorMethod[]> = {};
 const pending = new Map<
   number,
   {
@@ -231,31 +233,16 @@ function updateInspector() {
     lastInspected = actor.id;
     inspector.innerHTML =
       '<strong id="actorName"></strong><dl><dt>Location</dt><dd id="location"></dd><dt>Rotation</dt><dd id="rotation"></dd></dl><label class="small" for="method">Invoke a method</label><select id="method"></select><label id="argLabel" class="small">Argument <input id="arg" type="number" value="1"></label><label id="arg2Label" class="small">Y <input id="arg2" type="number" value="1"></label><button id="invoke" class="invoke">Call method</button><button id="removeActor">Remove object</button>';
-    const methods = [
-      "act",
-      "move",
-      "turn",
-      "getX",
-      "getY",
-      "getRotation",
-      "isAtEdge",
-      "setRotation",
-      "setLocation",
-    ];
-    if (actor.kind === "Wombat") {
-      methods.push("turnLeft", "canMove", "eatLeaf", "getLeavesEaten");
-    }
+    const methods = actorMethods[actor.kind] ?? actorMethods.Actor ?? [];
     const dropdown = $<HTMLSelectElement>("method");
-    methods.forEach((m) => dropdown.add(new Option(m + "()", m)));
+    for (const method of methods) {
+      dropdown.add(new Option(method.name + "()", method.name));
+    }
+
     function argsChanged() {
-      const m = dropdown.value;
-      $("argLabel").hidden = ![
-        "move",
-        "turn",
-        "setRotation",
-        "setLocation",
-      ].includes(m);
-      $("arg2Label").hidden = m !== "setLocation";
+      const method = methods.find((item) => item.name === dropdown.value);
+      $("argLabel").hidden = (method?.argumentCount ?? 0) < 1;
+      $("arg2Label").hidden = (method?.argumentCount ?? 0) < 2;
     }
     dropdown.onchange = argsChanged;
     argsChanged();
@@ -364,36 +351,10 @@ function setCodeStatus(text: string, error = false) {
   element.classList.toggle("error", error);
 }
 
-function compile(code: string) {
-  const result = ts.transpileModule(code, {
-    reportDiagnostics: true,
-    compilerOptions: {
-      target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.None,
-      isolatedModules: true,
-    },
-  });
-  const errors =
-    result.diagnostics?.filter(
-      (d) => d.category === ts.DiagnosticCategory.Error,
-    ) ?? [];
-  if (errors.length) {
-    const e = errors[0];
-    const line =
-      e.file && e.start !== undefined
-        ? e.file.getLineAndCharacterOfPosition(e.start).line + 1
-        : undefined;
-    throw new Error(
-      (line ? "Line " + line + ": " : "") +
-        ts.flattenDiagnosticMessageText(e.messageText, " "),
-    );
-  }
-  return result.outputText;
-}
 async function resetWorld(code: string, applied: boolean) {
-  let js: string;
+  let compiled: ReturnType<typeof compileScenario>;
   try {
-    js = compile(code);
+    compiled = compileScenario(code);
   } catch (error) {
     const message = formattingError(error);
     status(message, true);
@@ -407,23 +368,31 @@ async function resetWorld(code: string, applied: boolean) {
   drawWorld(canvas, undefined, null);
   updateInspector();
   createWorker();
-  activeCode = code;
+  const classNames = [
+    ...lesson.classOrder.filter((name) => compiled.actorClasses.includes(name)),
+    ...compiled.actorClasses.filter(
+      (name) => !lesson.classOrder.includes(name),
+    ),
+  ];
   const g = generation;
   inFlight = true;
   try {
     const result = await command({
       type: "init",
-      code: js,
+      code: compiled.code,
       worldName: lesson.world,
-      classNames: lesson.classes,
+      classNames,
     });
     if (g !== generation) {
       return false;
     }
+    actorMethods = result.actorMethods ?? {};
+    activeCode = code;
+    renderPalette(classNames);
     if (result.state) {
       updateWorld(result.state);
     }
-    choosePlacement(lesson.classes[0]);
+    choosePlacement(classNames[0] ?? null);
     status(
       applied
         ? "Code applied. Create an actor to try it out."
@@ -507,7 +476,11 @@ async function formatEditor(applyAfter: boolean) {
 
 $("formatCode").onclick = () => void formatEditor(false);
 $("apply").onclick = () => void formatEditor(true);
-$("reset").onclick = () => void resetWorld(activeCode, false);
+$("reset").onclick = () => {
+  if (activeCode) {
+    void resetWorld(activeCode, false);
+  }
+};
 $("act").onclick = enqueueAct;
 $("run").onclick = () => {
   if (running) {
@@ -554,10 +527,36 @@ function completeMilestone(milestone: Milestone) {
   save(key, "true");
 }
 
+/** The class palette represents classes that were actually loaded, not lesson-specific rules. */
+function renderPalette(classNames: string[]) {
+  $("palette").replaceChildren(
+    ...classNames.map((kind) => {
+      const b = document.createElement("button");
+      b.className = "class-button";
+      b.dataset.kind = kind;
+      b.textContent = "↳  " + kind + "  +";
+      b.onclick = () => {
+        selected = null;
+        choosePlacement(kind);
+        drawWorld(canvas, state, selected);
+        updateInspector();
+      };
+      return b;
+    }),
+  );
+}
+
 function renderLesson(next: Lesson) {
+  shutdown();
+  state = undefined;
+  activeCode = "";
+  selected = null;
+  lastInspected = null;
+  actorMethods = {};
+  drawWorld(canvas, undefined, null);
+  updateInspector();
   lesson = next;
   save("lesson", lesson.id);
-  stop();
   setCodeStatus("");
   $("lessonTabs").replaceChildren(
     ...lessons.map((l) => {
@@ -606,21 +605,7 @@ function renderLesson(next: Lesson) {
       return item;
     }),
   );
-  $("palette").replaceChildren(
-    ...lesson.classes.map((kind) => {
-      const b = document.createElement("button");
-      b.className = "class-button";
-      b.dataset.kind = kind;
-      b.textContent = "↳  " + kind + "  +";
-      b.onclick = () => {
-        selected = null;
-        choosePlacement(kind);
-        drawWorld(canvas, state, selected);
-        updateInspector();
-      };
-      return b;
-    }),
-  );
+  renderPalette([]);
   const initial = load(lesson.id + ":source") ?? lesson.source;
   editor?.destroy();
   $("editor").replaceChildren();
@@ -692,13 +677,19 @@ $<HTMLInputElement>("import").onchange = async (event) => {
     ) {
       throw new Error("Not a Greenstep project.");
     }
-    if (!lessons.every((l) => typeof data.lessons[l.id] === "string")) {
-      throw new Error("Project does not contain both lessons.");
+    const included = lessons.filter((lesson) =>
+      Object.hasOwn(data.lessons, lesson.id),
+    );
+    if (
+      included.length === 0 ||
+      included.some((lesson) => typeof data.lessons[lesson.id] !== "string")
+    ) {
+      throw new Error("Project does not contain valid lesson code.");
     }
     if (!confirm("Replace your saved lesson code with this project?")) {
       return;
     }
-    for (const l of lessons) {
+    for (const l of included) {
       save(l.id + ":source", data.lessons[l.id]);
     }
     renderLesson(lesson);

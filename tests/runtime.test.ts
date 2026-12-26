@@ -12,7 +12,7 @@ function scenario(id: string) {
     "Actor",
     "World",
     "Greenfoot",
-    text + "\nreturn {" + [lesson.world, ...lesson.classes].join(",") + "};",
+    text + "\nreturn {" + [lesson.world, ...lesson.classOrder].join(",") + "};",
   )(Actor, World, Greenfoot);
   return { types, world: new types[lesson.world]() as World };
 }

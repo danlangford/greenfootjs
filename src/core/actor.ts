@@ -90,6 +90,36 @@ export class Actor {
     return intersectingObjects[0] ?? null;
   }
 
+  /**
+   * Look for an actor of the requested class at a point relative to this actor.
+   * The point must fall within the other actor's collision area.
+   */
+  getOneObjectAtOffset<T extends Actor>(
+    offsetX: number,
+    offsetY: number,
+    kind: ActorClass<T>,
+  ): T | null {
+    const x = this.x + offsetX;
+    const y = this.y + offsetY;
+
+    const actor = this.getWorld()
+      .getObjects(kind)
+      .find((other) => {
+        const distance = Math.hypot(other.x - x, other.y - y);
+        return other.id !== this.id && distance <= other.radius;
+      });
+
+    return actor ?? null;
+  }
+
+  /** Configure the touch area in world units (cells or pixels). */
+  setCollisionRadius(radius: number): void {
+    if (!Number.isFinite(radius) || radius < 0) {
+      throw new Error("Collision radius must be a non-negative finite number.");
+    }
+    this.radius = radius;
+  }
+
   getIntersectingObjects<T extends Actor>(kind: ActorClass<T>): T[] {
     return this.getWorld()
       .getObjects(kind)
