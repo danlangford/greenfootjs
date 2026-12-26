@@ -1,16 +1,43 @@
-# GreenfootJS
+# Greenstep
 
-A small TypeScript, browser-only learning environment inspired by [Greenfoot](https://www.greenfoot.org/).
-This revival retains the 2012 CoffeeScript proof of concept in the `greenfoot/` directory and its history; those old server/compiler files are not part of the modern build.
+An offline-first TypeScript playground for exploring worlds, actors and object-oriented programming. Greenstep is an unofficial, independently authored reimagining inspired by Michael Kölling and Poul Henriksen's [Greenfoot](https://www.greenfoot.org/).
 
-## Try it
+**[Open Greenstep](https://danlangford.github.io/greenfootjs/)**
 
-[GreenfootJS on GitHub Pages](https://danlangford.github.io/greenfootjs/).
+The GitHub repository and Pages path remain `greenfootjs`. The 2012 CoffeeScript prototype remains in the `greenfoot/` directory and Git history. The modern browser build does not use its old server or compiler.
 
-* **Lesson 1: Meet the world** — place multiple wombats and leaves, single-step, run/pause, change speed, invoke individual actor methods and inspect results.
-* **Lesson 2: Make a little crab** — edit real TypeScript with syntax highlighting, add movement, turning, conditionals and keyboard controls, then apply it to your visible world.
+## First lessons
 
-The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](https://www.greenfoot.org/doc/tut-1) and [Writing code](https://www.greenfoot.org/doc/tut-2). The lesson text, runtime and vector sprites in this implementation are independently authored; no original Java code, images, or tutorial prose are bundled in the new app. Greenfoot itself is GPLv2 with Classpath Exception. GreenfootJS is not affiliated with the original project.
+* **Lesson 1: Meet the world** — place wombats and leaves, take individual turns, run/pause, change speed, call individual actor methods and inspect results.
+* **Lesson 2: Make a little crab** — edit TypeScript with syntax highlighting, add movement, turning, conditionals and keyboard controls, then apply it to a visible world.
+
+The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](https://www.greenfoot.org/doc/tut-1) and [Writing code](https://www.greenfoot.org/doc/tut-2). The lesson text, runtime and vector sprites in Greenstep are independently authored; no original Java code, images, or tutorial prose are bundled in the new app. The original Greenfoot engine uses GPLv2 with Classpath Exception. Greenstep is not affiliated with the original project.
+
+## Where the code lives
+
+| Folder | Purpose |
+| --- | --- |
+| `src/core/actor.ts` | The Actor base class: movement, rotation, collisions and actor state. |
+| `src/core/world.ts` | The World base class: object management and the discrete Act cycle. |
+| `src/core/greenfoot.ts` | Greenfoot-style keyboard and random-number helpers. |
+| `src/core/simulation.worker.ts` | Runs student classes in a dedicated worker and sends state snapshots back to the site. |
+| `src/lessons/` | Starter scenario source, teaching instructions and simple observable milestone rules. |
+| `src/site/` | The browser interface, drawing, editor, clipboard and formatting. |
+
+Neither lesson checkboxes nor website controls live in Actor or World. Those classes can be used without a DOM, editor or lesson. Core and teaching modules do not import the website. Tests cover the core, scenario behavior, milestone rules and formatting.
+
+## Using the playground
+
+No server, account, analytics or API token is required. Code and lesson progress stay in this browser's localStorage. The original storage keys remain intact so existing users keep their work. Export/import JSON for backups.
+
+* **Copy code** copies the current editor, including unapplied changes; example snippets have their own Copy buttons.
+* **Format code** fixes indentation and spacing without executing code. **Apply code** formats then compiles locally and creates a new world. Invalid/incomplete code is left untouched, with a diagnostic beside the editor. Pasting never reformats immediately: a student can finish their fragment and keep their caret.
+* A few lesson boxes auto-check only when the underlying simulation confirms a simple action happened. Learners can always check/uncheck manually; subjective exercises and code challenges remain manual.
+* After the production page says **Ready offline**, the service worker has cached the app, code editor, TypeScript compiler, formatter, and simulation worker.
+
+Do not import or execute untrusted projects. A runaway script is terminated in a separate worker, but this is not a hostile-code security sandbox.
+
+Greenstep is a small first slice, not a fully compatible Greenfoot port. Syntax/transpilation errors and runtime errors are displayed; full semantic TypeScript diagnostics, images and audio APIs are future work.
 
 ## Development
 
@@ -24,12 +51,6 @@ npm run build
 npm run preview
 ```
 
-No server, account, analytics, or API token is required. Code and lesson progress are stored in this browser's localStorage; use **Copy code** to copy the current editor text or the Copy buttons on lesson examples to paste into another editor; export or import a JSON project for backups. Once the production page is loaded and the offline status says ready, the service worker caches the entire app, compiler, editor, and simulation worker. Changes are applied locally. Do not import or execute untrusted projects: a runaway script is terminated in a separate worker, but this is not a hostile-code security sandbox.
+## Deployment
 
-This is a deliberately small first slice of Greenfoot, not a fully compatible implementation. Syntax/transpilation errors and runtime errors are displayed; full semantic TypeScript diagnostics are a future improvement. The project uses original vector actors rather than Greenfoot's image and audio libraries.
-
-## Deploy
-
-Enable **Settings → Pages → Build and deployment → Source: GitHub Actions** on the repository once.
-The `.github/workflows/static_pages.yml` workflow tests and builds on PRs and deploys successful pushes to `master` with GitHub's built-in token (no PAT).
-Relative asset URLs and service-worker scope support project Pages hosting at `/greenfootjs/`.
+Pages is configured to build from GitHub Actions. The `.github/workflows/static_pages.yml` workflow tests and builds PRs, then deploys successful pushes to `master` using GitHub's built-in token. Relative asset URLs and service-worker scope support project Pages hosting at `/greenfootjs/`.

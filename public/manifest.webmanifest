@@ -1,5 +1,5 @@
 {
-  "id": "./", "name": "GreenfootJS", "short_name": "GreenfootJS",
+  "id": "./", "name": "Greenstep", "short_name": "Greenstep",
   "start_url": "./", "scope": "./", "display": "standalone",
   "background_color": "#f7faf4", "theme_color": "#183d33",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]

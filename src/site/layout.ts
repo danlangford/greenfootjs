@@ -1,0 +1,31 @@
+/** The site layout, not part of the simulation runtime. */
+export const appMarkup = `
+<header class="masthead">
+  <div class="brand"><img src="./icon.svg" alt="" width="40" height="40"><div><strong>Greenstep<span> / lab</span></strong><small>Make code move.</small></div></div>
+  <div class="status-pill" id="offline">Local workspace · no account</div>
+</header>
+<nav class="lesson-tabs" aria-label="Lessons" id="lessonTabs"></nav>
+<main class="layout">
+  <aside class="lesson-panel panel"><div class="eyebrow">THE LESSON</div><h1 id="lessonTitle"></h1><p class="subtitle" id="subtitle"></p><p class="small progress-note">Some boxes check themselves as you explore. You can always check or uncheck them.</p><div id="steps"></div></aside>
+  <section class="stage">
+    <div class="panel world-panel">
+      <div class="panel-heading"><div><div class="eyebrow">YOUR WORLD</div><strong id="worldName"></strong></div><span class="small" id="worldInfo"></span></div>
+      <div class="world-area"><canvas id="world" width="600" height="400" tabindex="0" role="img" aria-label="Greenstep simulation world"></canvas><span id="hint" class="canvas-hint"></span></div>
+      <div class="world-controls"><button id="act" class="primary">▶ Act</button><button id="run" class="primary">▷ Run</button><button id="reset">↻ Reset world</button><label class="speed">Speed <input type="range" id="speed" min="1" max="30" value="6" aria-label="Simulation speed"></label></div>
+      <p id="message" class="message" aria-live="polite">Choose an actor to begin.</p>
+    </div>
+    <div class="panel editor-panel">
+      <div class="panel-heading editor-heading"><div><div class="eyebrow">SOURCE CODE</div><strong>scenario.ts</strong></div><span class="small" id="saveState">Saved on this device</span><button id="copyCode" aria-describedby="copyStatus">Copy code</button><button id="formatCode" aria-describedby="codeStatus">Format code</button><button id="restore">Restore example</button><button class="primary" id="apply">Apply code</button></div>
+      <p id="codeStatus" class="code-status" aria-live="polite"></p><div id="editor"></div><p id="copyStatus" class="copy-status" aria-live="polite"></p><p class="editor-note">TypeScript uses <code>this.move(5)</code> for methods of the current actor. Format code tidies indentation without running anything. Apply code formats, compiles locally and creates a new world.</p>
+      <details><summary>Supported actor and world methods</summary><p><code>act(), move(n), turn(n), getX(), getY(), getRotation(), setRotation(n), setLocation(x,y), isAtEdge(), getWorld(), isTouching(Class), removeTouching(Class), getOneIntersectingObject(Class)</code></p><p><code>World.addObject(actor,x,y), removeObject(actor), getObjects(Class), getObjectsAt(x,y,Class), getWidth(), getHeight(), getCellSize()</code><br><code>Greenfoot.isKeyDown(key), Greenfoot.getRandomNumber(max)</code></p></details>
+    </div>
+  </section>
+  <aside class="class-panel">
+    <div class="panel"><div class="eyebrow">CLASS PALETTE</div><div class="tree"><b>World</b><span id="worldClass"></span><b>Actor</b></div><div id="palette"></div><button id="select" class="selection-button">Select / inspect</button><p class="small">Choose a class, then click the world to create an object. Hold Shift to keep placing.</p></div>
+    <div class="panel inspect-panel"><div class="eyebrow">OBJECT INSPECTOR</div><div id="inspector"><p class="small">Select an actor in the world to see its state and invoke a method.</p></div></div>
+    <div class="panel workspace-panel"><div class="eyebrow">YOUR WORKSPACE</div><p class="small">Code and progress stay in this browser. No accounts, no server.</p><button id="export">Export project (.json)</button><label class="import-label">Import project<input id="import" type="file" accept=".json,application/json"></label></div>
+  </aside>
+</main>
+<dialog id="copyDialog" aria-labelledby="copyDialogTitle"><div class="panel-heading"><strong id="copyDialogTitle">Copy source code</strong><button id="closeCopyDialog" aria-label="Close copy dialog">Close</button></div><p>Clipboard access is unavailable. Select this text, then use your device’s Copy command.</p><textarea id="manualCopy" aria-label="Source code to copy" readonly spellcheck="false"></textarea><button id="selectCopyText">Select all</button></dialog>
+<footer>Greenstep · unofficial TypeScript reimagining inspired by <a href="https://www.greenfoot.org" target="_blank" rel="noreferrer">Greenfoot</a> · <span>v0.1</span></footer>
+`;
