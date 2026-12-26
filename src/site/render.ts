@@ -41,6 +41,23 @@ function drawSprite(ctx: CanvasRenderingContext2D, sprite: string) {
     ellipse(ctx, 25, 1, 4, 3, "#39302c");
     return;
   }
+  if (sprite === "worm") {
+    // An original little curved worm, sized to the starter collision radius.
+    ctx.strokeStyle = "#96615a";
+    ctx.lineWidth = 8;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-14, 6);
+    ctx.bezierCurveTo(-5, -15, 4, 15, 14, -5);
+    ctx.stroke();
+    ctx.strokeStyle = "#e6a29a";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-14, 5);
+    ctx.bezierCurveTo(-5, -14, 4, 16, 14, -6);
+    ctx.stroke();
+    return;
+  }
   if (sprite === "crab") {
     ctx.strokeStyle = "#a44537";
     ctx.lineWidth = 4;
@@ -111,7 +128,9 @@ export function drawWorld(
     }
   }
   for (const actor of [...state.actors].sort(
-    (a, b) => Number(a.sprite !== "leaf") - Number(b.sprite !== "leaf"),
+    (a, b) =>
+      Number(!["leaf", "worm"].includes(a.sprite)) -
+      Number(!["leaf", "worm"].includes(b.sprite)),
   )) {
     const px = (actor.x + 0.5) * sx,
       py = (actor.y + 0.5) * sy;

@@ -6,7 +6,7 @@ export type Lesson = {
   title: string;
   subtitle: string;
   world: string;
-  classes: string[];
+  classOrder: string[];
   source: string;
   steps: {
     title: string;
@@ -22,7 +22,7 @@ export const lessons: Lesson[] = [
     title: "Meet the world",
     subtitle: "Explore objects before writing any code.",
     world: "WombatWorld",
-    classes: ["Wombat", "Leaf"],
+    classOrder: ["Wombat", "Leaf"],
     source: `class WombatWorld extends World {
   constructor() {
     super(12, 8, 50);
@@ -122,7 +122,7 @@ class Wombat extends Actor {
     title: "Make a little crab",
     subtitle: "Write your first actor and see each instruction take effect.",
     world: "CrabWorld",
-    classes: ["Crab"],
+    classOrder: ["Crab"],
     source: `class CrabWorld extends World {
   constructor() {
     super(600, 400, 1);
@@ -171,6 +171,108 @@ class Crab extends Actor {
           "Use the arrow keys while the world has focus. Multiple crabs run the same class code.",
         snippet:
           'if (Greenfoot.isKeyDown("left")) {\n  this.turn(-5);\n}\nif (Greenfoot.isKeyDown("right")) {\n  this.turn(5);\n}\nthis.move(5);',
+      },
+    ],
+  },
+  {
+    id: "hungry-crab",
+    number: "03",
+    title: "Feed the crab",
+    subtitle:
+      "Create a new actor, detect a collision, and make your code easier to read.",
+    world: "CrabWorld",
+    classOrder: ["Crab", "Worm"],
+    source: `class CrabWorld extends World {
+  constructor() {
+    super(600, 400, 1);
+  }
+}
+
+class Crab extends Actor {
+  constructor() {
+    super();
+    this.setImage("crab");
+    this.setCollisionRadius(18);
+  }
+
+  act() {
+    if (Greenfoot.isKeyDown("left")) {
+      this.turn(-5);
+    }
+    if (Greenfoot.isKeyDown("right")) {
+      this.turn(5);
+    }
+    this.move(5);
+  }
+}
+`,
+    steps: [
+      {
+        title: "Create the Worm class",
+        detail:
+          "Paste or type this new class at the end of scenario.ts, outside the Crab class. Worm extends Actor, just like Crab. Apply code to see Worm appear in the class palette. Its touch area extends twelve pixels from its center.",
+        snippet: `class Worm extends Actor {
+  constructor() {
+    super();
+    this.setImage("worm");
+    this.setCollisionRadius(12);
+  }
+}`,
+      },
+      {
+        title: "Place a few worms",
+        detail:
+          "Choose Worm in the class palette and place several in the world. Place a Crab nearby. Worm has no act behavior of its own, so it waits while the crab moves.",
+      },
+      {
+        title: "Look for a worm and remove it",
+        detail:
+          "Add this code after this.move(5) inside Crab's act method. The two zeros mean look directly beneath the crab. The method returns a Worm reference or null. Only ask the world to remove an object when a worm was found.",
+        snippet: `const worm = this.getOneObjectAtOffset(0, 0, Worm);
+if (worm !== null) {
+  const world = this.getWorld();
+  world.removeObject(worm);
+}`,
+      },
+      {
+        title: "Try it with and without a worm",
+        detail:
+          "Apply code. Place a worm directly in front of a crab, and another farther away. Click Act or use Run and the left/right keys. The crab should eat only a worm it reaches; it should keep moving even when no worm is nearby.",
+      },
+      {
+        title: "Refactor into two methods",
+        detail:
+          "Replace only the Crab class with this version. Keep the Worm and CrabWorld classes. The act method now describes two jobs by name. Try calling moveAndTurn() or eat() in the object inspector. The behavior should be unchanged.",
+        snippet: `class Crab extends Actor {
+  constructor() {
+    super();
+    this.setImage("crab");
+    this.setCollisionRadius(18);
+  }
+
+  act() {
+    this.moveAndTurn();
+    this.eat();
+  }
+
+  moveAndTurn() {
+    if (Greenfoot.isKeyDown("left")) {
+      this.turn(-5);
+    }
+    if (Greenfoot.isKeyDown("right")) {
+      this.turn(5);
+    }
+    this.move(5);
+  }
+
+  eat() {
+    const worm = this.getOneObjectAtOffset(0, 0, Worm);
+    if (worm !== null) {
+      const world = this.getWorld();
+      world.removeObject(worm);
+    }
+  }
+}`,
       },
     ],
   },

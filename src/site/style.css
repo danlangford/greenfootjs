@@ -25,3 +25,7 @@ button, .import-label, .step label, input[type="range"], input[type="checkbox"],
 .code-status:empty {display:none}
 .code-status.error {color:#a83236;background:#fff0f0;padding:.65rem;border-radius:6px}
 .progress-note {border-left:3px solid #a7c493;padding-left:.6rem}
+
+/* Lesson navigation can wrap instead of overflowing a phone screen. */
+.lesson-tabs {flex-wrap:wrap}
+@media(max-width:720px){.lesson-tab{flex:1 1 140px}}

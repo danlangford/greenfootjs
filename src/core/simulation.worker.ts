@@ -1,5 +1,7 @@
 import { Actor, World, Greenfoot } from "./runtime.ts";
 import type { WorldState } from "./runtime.ts";
+import { describeActorMethods } from "./actor-methods.ts";
+import type { ActorMethod } from "./actor-methods.ts";
 type Class = new () => Actor;
 export type Command =
   | { type: "init"; code: string; worldName: string; classNames: string[] }
@@ -15,10 +17,12 @@ export type Response = {
   requestId: number;
   state?: WorldState;
   result?: string;
+  actorMethods?: Record<string, ActorMethod[]>;
   error?: string;
 };
 let world: World | null = null;
 let classes: Record<string, Class> = {};
+let actorMethods: Record<string, ActorMethod[]> = {};
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 scope.onmessage = (event: MessageEvent<Request>) => {
   const request = event.data;
@@ -55,6 +59,13 @@ scope.onmessage = (event: MessageEvent<Request>) => {
           return [name, ctor];
         }),
       );
+      actorMethods = Object.fromEntries(
+        Object.entries(classes).map(([name, actorClass]) => [
+          name,
+          describeActorMethods(actorClass),
+        ]),
+      );
+      actorMethods.Actor = describeActorMethods(Actor);
       world = candidate;
     } else {
       if (!world) {
@@ -93,10 +104,13 @@ scope.onmessage = (event: MessageEvent<Request>) => {
           if (!actor) {
             throw new Error("That object is no longer in the world.");
           }
-          const allowed =
-            /^(act|move|turn|turnLeft|canMove|eatLeaf|getLeavesEaten|getX|getY|getRotation|isAtEdge|setRotation|setLocation)$/;
-          if (!allowed.test(request.method)) {
-            throw new Error("Method is not exposed by this lesson.");
+          const allowed = (
+            actorMethods[actor.constructor.name] ?? actorMethods.Actor
+          ).find((method) => method.name === request.method);
+          if (!allowed || request.args.length !== allowed.argumentCount) {
+            throw new Error(
+              "This method cannot be invoked from the inspector.",
+            );
           }
           const method = (actor as unknown as Record<string, unknown>)[
             request.method
@@ -113,6 +127,7 @@ scope.onmessage = (event: MessageEvent<Request>) => {
       requestId: request.requestId,
       state: world?.snapshot(),
       result: value === undefined ? undefined : String(value),
+      actorMethods: request.type === "init" ? actorMethods : undefined,
     } satisfies Response);
   } catch (error) {
     scope.postMessage({

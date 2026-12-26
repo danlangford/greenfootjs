@@ -10,14 +10,16 @@ The GitHub repository and Pages path remain `greenfootjs`. The 2012 CoffeeScript
 
 * **Lesson 1: Meet the world** — place wombats and leaves, take individual turns, run/pause, change speed, call individual actor methods and inspect results.
 * **Lesson 2: Make a little crab** — edit TypeScript with syntax highlighting, add movement, turning, conditionals and keyboard controls, then apply it to a visible world.
+* **Lesson 3: Feed the crab** — define a new Actor subclass, place worms, detect and remove objects, handle null references, and refactor the crab into two named methods.
 
-The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](https://www.greenfoot.org/doc/tut-1) and [Writing code](https://www.greenfoot.org/doc/tut-2). The lesson text, runtime and vector sprites in Greenstep are independently authored; no original Java code, images, or tutorial prose are bundled in the new app. The original Greenfoot engine uses GPLv2 with Classpath Exception. Greenstep is not affiliated with the original project.
+The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](https://www.greenfoot.org/doc/tut-1) [Writing code](https://www.greenfoot.org/doc/tut-2), and [Detecting and removing actors](https://www.greenfoot.org/doc/tut-3). The lesson text, runtime and vector sprites in Greenstep are independently authored; no original Java code, images, or tutorial prose are bundled in the new app. The original Greenfoot engine uses GPLv2 with Classpath Exception. Greenstep is not affiliated with the original project.
 
 ## Where the code lives
 
 | Folder | Purpose |
 | --- | --- |
 | `src/core/actor.ts` | The Actor base class: movement, rotation, collisions and actor state. |
+| `src/core/actor-methods.ts` | Inspect familiar base methods and no-argument methods authored by students. |
 | `src/core/world.ts` | The World base class: object management and the discrete Act cycle. |
 | `src/core/greenfoot.ts` | Greenfoot-style keyboard and random-number helpers. |
 | `src/core/simulation.worker.ts` | Runs student classes in a dedicated worker and sends state snapshots back to the site. |
@@ -31,6 +33,7 @@ Neither lesson checkboxes nor website controls live in Actor or World. Those cla
 No server, account, analytics or API token is required. Code and lesson progress stay in this browser's localStorage. The original storage keys remain intact so existing users keep their work. Export/import JSON for backups.
 
 * **Copy code** copies the current editor, including unapplied changes; example snippets have their own Copy buttons.
+* Declare a named subclass of Actor in scenario.ts and Apply code; concrete Actor subclasses automatically appear in the class palette. No-argument methods authored in a subclass appear in the object inspector.
 * **Format code** fixes indentation and spacing without executing code. **Apply code** formats then compiles locally and creates a new world. Invalid/incomplete code is left untouched, with a diagnostic beside the editor. Pasting never reformats immediately: a student can finish their fragment and keep their caret.
 * A few lesson boxes auto-check only when the underlying simulation confirms a simple action happened. Learners can always check/uncheck manually; subjective exercises and code challenges remain manual.
 * After the production page says **Ready offline**, the service worker has cached the app, code editor, TypeScript compiler, formatter, and simulation worker.
