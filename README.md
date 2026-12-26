@@ -24,7 +24,7 @@ npm run build
 npm run preview
 ```
 
-No server, account, analytics, or API token is required. Code and lesson progress are stored in this browser's localStorage; export or import a JSON project for backups. Once the production page is loaded and the offline status says ready, the service worker caches the entire app, compiler, editor, and simulation worker. Changes are applied locally. Do not import or execute untrusted projects: a runaway script is terminated in a separate worker, but this is not a hostile-code security sandbox.
+No server, account, analytics, or API token is required. Code and lesson progress are stored in this browser's localStorage; use **Copy code** to copy the current editor text or the Copy buttons on lesson examples to paste into another editor; export or import a JSON project for backups. Once the production page is loaded and the offline status says ready, the service worker caches the entire app, compiler, editor, and simulation worker. Changes are applied locally. Do not import or execute untrusted projects: a runaway script is terminated in a separate worker, but this is not a hostile-code security sandbox.
 
 This is a deliberately small first slice of Greenfoot, not a fully compatible implementation. Syntax/transpilation errors and runtime errors are displayed; full semantic TypeScript diagnostics are a future improvement. The project uses original vector actors rather than Greenfoot's image and audio libraries.
 
