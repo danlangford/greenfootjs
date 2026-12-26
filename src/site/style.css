@@ -20,3 +20,8 @@ button, .import-label, .step label, input[type="range"], input[type="checkbox"],
 @media (pointer:coarse) {
   .world-controls button, .editor-heading button, .class-button, .selection-button, .inspect-panel button, #copyDialog button, .snippet-copy {min-height:44px}
 }
+
+.code-status {font-size:.82rem;line-height:1.4;margin:.5rem 0;color:#315c41;overflow-wrap:anywhere}
+.code-status:empty {display:none}
+.code-status.error {color:#a83236;background:#fff0f0;padding:.65rem;border-radius:6px}
+.progress-note {border-left:3px solid #a7c493;padding-left:.6rem}
