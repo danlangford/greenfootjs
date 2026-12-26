@@ -25,8 +25,8 @@ app.innerHTML = `
       <p id="message" class="message" aria-live="polite">Choose an actor to begin.</p>
     </div>
     <div class="panel editor-panel">
-      <div class="panel-heading editor-heading"><div><div class="eyebrow">SOURCE CODE</div><strong>scenario.ts</strong></div><span class="small" id="saveState">Saved on this device</span><button id="restore">Restore example</button><button class="primary" id="apply">Apply code</button></div>
-      <div id="editor"></div><p class="editor-note">TypeScript uses <code>this.move(5)</code> for methods of the current actor. Apply code compiles locally and creates a new world.</p>
+      <div class="panel-heading editor-heading"><div><div class="eyebrow">SOURCE CODE</div><strong>scenario.ts</strong></div><span class="small" id="saveState">Saved on this device</span><button id="copyCode" aria-describedby="copyStatus">Copy code</button><button id="restore">Restore example</button><button class="primary" id="apply">Apply code</button></div>
+      <div id="editor"></div><p id="copyStatus" class="copy-status" aria-live="polite"></p><p class="editor-note">TypeScript uses <code>this.move(5)</code> for methods of the current actor. Apply code compiles locally and creates a new world.</p>
       <details><summary>Supported actor and world methods</summary><p><code>act(), move(n), turn(n), getX(), getY(), getRotation(), setRotation(n), setLocation(x,y), isAtEdge(), getWorld(), isTouching(Class), removeTouching(Class), getOneIntersectingObject(Class)</code></p><p><code>World.addObject(actor,x,y), removeObject(actor), getObjects(Class), getObjectsAt(x,y,Class), getWidth(), getHeight(), getCellSize()</code><br><code>Greenfoot.isKeyDown(key), Greenfoot.getRandomNumber(max)</code></p></details>
     </div>
   </section>
@@ -36,6 +36,7 @@ app.innerHTML = `
     <div class="panel workspace-panel"><div class="eyebrow">YOUR WORKSPACE</div><p class="small">Codes and progress stay in this browser. No accounts, no server.</p><button id="export">Export project (.json)</button><label class="import-label">Import project<input id="import" type="file" accept=".json,application/json"></label></div>
   </aside>
 </main>
+<dialog id="copyDialog" aria-labelledby="copyDialogTitle"><div class="panel-heading"><strong id="copyDialogTitle">Copy source code</strong><button id="closeCopyDialog" aria-label="Close copy dialog">Close</button></div><p>Clipboard access is unavailable. Select this text, then use your device’s Copy command.</p><textarea id="manualCopy" aria-label="Source code to copy" readonly spellcheck="false"></textarea><button id="selectCopyText">Select all</button></dialog>
 <footer>Independent TypeScript reimagining · inspired by <a href="https://www.greenfoot.org" target="_blank" rel="noreferrer">Greenfoot</a> · <span>v0.1</span></footer>
 `;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id)! as T;
@@ -48,11 +49,13 @@ let lesson: Lesson = lessons.find(l => l.id === load('lesson')) ?? lessons[0];
 let editor: EditorView | undefined, selected: number | null = null, placing: string | null = null;
 let state: WorldState | undefined, worker: Worker | undefined, activeCode = '', running = false, inFlight = false, generation = 0, serial = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let queuedSteps = 0;
+let copyStatusTimer: ReturnType<typeof setTimeout> | undefined;
 const pending = new Map<number,{resolve:(v:Response)=>void,reject:(error:Error)=>void,timer:ReturnType<typeof setTimeout>}>();
 function status(text: string, error = false) {message.textContent=text;message.classList.toggle('error',error);}
 function stop() { running=false; if(timer) clearTimeout(timer); $('run').textContent='▷ Run'; }
 function shutdown() {
-  stop(); generation++; worker?.terminate(); worker=undefined; inFlight=false;
+  stop(); queuedSteps=0; generation++; worker?.terminate(); worker=undefined; inFlight=false;
   for(const p of pending.values()) {clearTimeout(p.timer);p.reject(new Error('The simulation was reset.'));}
   pending.clear();
 }
@@ -93,8 +96,21 @@ async function doCommand(cmd: Omit<Request,'requestId'> & Record<string,unknown>
     const reply=await command(cmd); if(g!==generation)return;
     if(reply.state) updateWorld(reply.state);
     if(success)status(reply.result!==undefined?success+' → '+reply.result:success);
-  } catch(error) { if(g===generation){stop();status(error instanceof Error?error.message:String(error),true);} }
-  finally {if(g===generation)inFlight=false;}
+  } catch(error) { if(g===generation){stop();queuedSteps=0;status(error instanceof Error?error.message:String(error),true);} }
+  finally {if(g===generation){inFlight=false;flushActQueue();}}
+}
+// A tap is one turn, even if the previous worker request has not replied yet.
+function flushActQueue() {
+  if(!inFlight && queuedSteps>0 && worker && state) {
+    queuedSteps--;
+    void doCommand({type:"tick"},"One Act completed.");
+  }
+}
+function enqueueAct() {
+  stop();
+  if(!worker || !state) return;
+  queuedSteps++;
+  flushActQueue();
 }
 function choosePlacement(kind: string | null) {
   placing=kind;
@@ -171,7 +187,7 @@ async function resetWorld(code: string, applied: boolean) {
 }
 $('apply').onclick=()=>{stop();void resetWorld(editor!.state.doc.toString(),true);};
 $('reset').onclick=()=>void resetWorld(activeCode,false);
-$('act').onclick=()=>{stop();void doCommand({type:'tick'},'One Act completed.');};
+$('act').onclick=enqueueAct;
 $('run').onclick=()=>{
   if(running){stop();status('Paused.');return;}
   if(!worker||!state)return;running=true;$('run').textContent='Ⅱ Pause';canvas.focus();status('Running. Click Pause to inspect objects.');
@@ -186,7 +202,12 @@ function renderLesson(next: Lesson) {
   $('steps').replaceChildren(...lesson.steps.map((step,index)=>{
     const item=document.createElement('article');item.className='step';const label=document.createElement('label');const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=load(lesson.id+':step:'+index)==='true';checkbox.onchange=()=>{save(lesson.id+':step:'+index,String(checkbox.checked));};
     const title=document.createElement('strong');title.textContent=(index+1)+'. '+step.title;label.append(checkbox,title);const p=document.createElement('p');p.textContent=step.detail;item.append(label,p);
-    if(step.snippet){const pre=document.createElement('pre');pre.textContent=step.snippet;item.append(pre);}return item;
+    if(step.snippet){
+      const example=document.createElement('div');example.className='step-example';
+      const copy=document.createElement('button');copy.className='snippet-copy';copy.textContent='Copy';copy.setAttribute('aria-label','Copy code example: '+step.title);
+      copy.onclick=()=>void copyText(step.snippet!,copy);
+      const pre=document.createElement('pre');pre.textContent=step.snippet;example.append(copy,pre);item.append(example);
+    }return item;
   }));
   $('palette').replaceChildren(...lesson.classes.map(kind=>{const b=document.createElement('button');b.className='class-button';b.dataset.kind=kind;b.textContent='↳  '+kind+'  +';b.onclick=()=>{selected=null;choosePlacement(kind);drawWorld(canvas,state,selected);updateInspector();};return b;}));
   const initial=load(lesson.id+':source')??lesson.source;
@@ -199,6 +220,43 @@ function renderLesson(next: Lesson) {
   $('saveState').textContent='Saved on this device';
   void resetWorld(initial,false);
 }
+// Try the modern clipboard API first. If it is absent or rejected, use a
+// selectable textarea fallback without replacing or modifying the editor.
+function announceCopy(text: string) {
+  const status=$('copyStatus');status.textContent=text;
+  if(copyStatusTimer)clearTimeout(copyStatusTimer);
+  copyStatusTimer=setTimeout(()=>{status.textContent='';},5000);
+}
+function legacyCopy(text: string): boolean {
+  const area=document.createElement('textarea');area.value=text;area.readOnly=true;area.className='clipboard-helper';
+  area.setAttribute('aria-hidden','true');area.tabIndex=-1;
+  const previous=document.activeElement as HTMLElement|null;document.body.append(area);
+  let copied=false;
+  try{area.focus({preventScroll:true});area.select();area.setSelectionRange(0,text.length);copied=document.execCommand('copy');}catch{/* Use the manual dialog below. */}
+  finally{area.remove();if(previous?.isConnected)previous.focus({preventScroll:true});}
+  return copied;
+}
+function selectManualText() { const area=$<HTMLTextAreaElement>('manualCopy');area.focus({preventScroll:true});area.select();area.setSelectionRange(0,area.value.length); }
+async function copyText(text: string, button: HTMLButtonElement) {
+  let copied=false;
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);copied=true;}}catch{/* Clipboard permission can be denied even on HTTPS. */}
+  if(!copied)copied=legacyCopy(text);
+  if(copied){
+    const original=button.dataset.label??button.textContent??'Copy code';
+    button.dataset.label=original;button.textContent='Copied!';
+    announceCopy('Code copied to clipboard.');
+    setTimeout(()=>{if(button.isConnected)button.textContent=original;},1800);
+  }else{
+    const area=$<HTMLTextAreaElement>('manualCopy');area.value=text;
+    const dialog=$<HTMLDialogElement>('copyDialog');
+    if(!dialog.open)dialog.showModal();
+    selectManualText();
+    announceCopy('Copy the selected code using your device’s Copy command.');
+  }
+}
+$<HTMLButtonElement>('copyCode').onclick=()=>void copyText(editor!.state.doc.toString(),$<HTMLButtonElement>('copyCode'));
+$('closeCopyDialog').onclick=()=>$<HTMLDialogElement>('copyDialog').close();
+$('selectCopyText').onclick=selectManualText;
 $('restore').onclick=()=>{if(!confirm('Restore the original example code for this lesson?'))return;editor!.dispatch({changes:{from:0,to:editor!.state.doc.length,insert:lesson.source}});void resetWorld(lesson.source,true);};
 $('export').onclick=()=>{
   const data={format:1,name:'GreenfootJS project',lessons:Object.fromEntries(lessons.map(l=>[l.id,load(l.id+':source')??l.source]))};

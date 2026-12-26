@@ -26,7 +26,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if(!url.href.startsWith(self.registration.scope)) return;
   if(event.request.mode === 'navigate') {
-    event.respondWith(caches.open(cacheName).then(cache=>cache.match('./index.html')).then(response=>response || fetch(event.request)));
+    event.respondWith(fetch(event.request).catch(()=>caches.open(cacheName).then(cache=>cache.match('./index.html'))));
     return;
   }
   event.respondWith(caches.open(cacheName).then(cache=>cache.match(event.request)).then(response=>response || fetch(event.request)));
