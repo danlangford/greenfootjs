@@ -12,7 +12,9 @@ The GitHub repository and Pages path remain `greenfootjs`. The 2012 CoffeeScript
 * **Lesson 2: Make a little crab** — edit TypeScript with syntax highlighting, add movement, turning, conditionals and keyboard controls, then apply it to a visible world.
 * **Lesson 3: Feed the crab** — define a new Actor subclass, place worms, detect and remove objects, handle null references, and refactor the crab into two named methods.
 
-The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](https://www.greenfoot.org/doc/tut-1) [Writing code](https://www.greenfoot.org/doc/tut-2), and [Detecting and removing actors](https://www.greenfoot.org/doc/tut-3). The lesson text, runtime and vector sprites in Greenstep are independently authored; no original Java code, images, or tutorial prose are bundled in the new app. The original Greenfoot engine uses GPLv2 with Classpath Exception. Greenstep is not affiliated with the original project.
+* **Lesson 4: Save worlds and add sounds** — generate readable preparation code from the current arrangement, reset to that layout, play a built-in sound effect and record, trim, and save local sounds.
+
+The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](https://www.greenfoot.org/doc/tut-1), [Writing code](https://www.greenfoot.org/doc/tut-2), [Detecting and removing actors](https://www.greenfoot.org/doc/tut-3), and [Saving worlds and sound](https://www.greenfoot.org/doc/tut-4). The lesson text, runtime and vector sprites in Greenstep are independently authored; no original Java code, images, or tutorial prose are bundled in the new app. The original Greenfoot engine uses GPLv2 with Classpath Exception. Greenstep is not affiliated with the original project.
 
 ## Where the code lives
 
@@ -21,10 +23,10 @@ The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](http
 | `src/core/actor.ts` | The Actor base class: movement, rotation, collisions and actor state. |
 | `src/core/actor-methods.ts` | Inspect familiar base methods and no-argument methods authored by students. |
 | `src/core/world.ts` | The World base class: object management and the discrete Act cycle. |
-| `src/core/greenfoot.ts` | Greenfoot-style keyboard and random-number helpers. |
+| `src/core/greenfoot.ts` | Greenfoot-style keyboard, random-number and sound request helpers. |
 | `src/core/simulation.worker.ts` | Runs student classes in a dedicated worker and sends state snapshots back to the site. |
 | `src/lessons/` | Starter scenario source, teaching instructions and simple observable milestone rules. |
-| `src/site/` | The browser interface, drawing, editor, clipboard and formatting. |
+| `src/site/` | The browser interface, drawing, editor, clipboard formatting, world-source generation and local sound recording. |
 
 Neither lesson checkboxes nor website controls live in Actor or World. Those classes can be used without a DOM, editor or lesson. Core and teaching modules do not import the website. Tests cover the core, scenario behavior, milestone rules and formatting.
 
@@ -38,9 +40,11 @@ No server, account, analytics or API token is required. Code and lesson progress
 * A few lesson boxes auto-check only when the underlying simulation confirms a simple action happened. Learners can always check/uncheck manually; subjective exercises and code challenges remain manual.
 * After the production page says **Ready offline**, the service worker has cached the app, code editor, TypeScript compiler, formatter, and simulation worker.
 
+Lesson 4’s Save world replaces only prepare() in the world class with constructor and position instructions, including rotations. Its constructor must call prepare(). Save world intentionally starts fresh, restoring initial positions rather than serializing running actor fields. Sound recordings require an explicit microphone permission, stop after three seconds, and are converted to small mono WAV files when saved; project exports include named recordings. No recordings leave the browser unless the learner exports the project.
+
 Do not import or execute untrusted projects. A runaway script is terminated in a separate worker, but this is not a hostile-code security sandbox.
 
-Greenstep is a small first slice, not a fully compatible Greenfoot port. Syntax/transpilation errors and runtime errors are displayed; full semantic TypeScript diagnostics, images and audio APIs are future work.
+Greenstep is a small first slice, not a fully compatible Greenfoot port. Syntax/transpilation errors and runtime errors are displayed; full semantic TypeScript diagnostics, image uploading and the broader audio API are future work.
 
 ## Development
 

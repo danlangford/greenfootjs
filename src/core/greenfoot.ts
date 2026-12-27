@@ -1,4 +1,10 @@
 const keys = new Set<string>();
+const sounds: string[] = [];
+
+/** Drain sound requests after a simulation command. Audio playback stays in the site. */
+export function takeSoundRequests(): string[] {
+  return sounds.splice(0);
+}
 
 function normalizeKey(key: string): string {
   return key
@@ -15,6 +21,13 @@ export const Greenfoot = {
 
   isKeyDown(key: string): boolean {
     return keys.has(normalizeKey(key));
+  },
+
+  /** Request playback of a named sound, without blocking an actor's turn. */
+  playSound(name: string): void {
+    if (typeof name === "string" && sounds.length < 16) {
+      sounds.push(name);
+    }
   },
 
   // The simulation worker calls these to relay keyboard events.

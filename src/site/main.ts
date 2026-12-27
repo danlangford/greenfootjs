@@ -13,6 +13,15 @@ import type { Command, Response } from "../core/simulation.worker.ts";
 import { drawWorld, hitTest } from "./render.ts";
 import { appMarkup } from "./layout.ts";
 import { copyText, installClipboardDialog } from "./clipboard.ts";
+import { saveWorldSource } from "./save-world.ts";
+import {
+  installSounds,
+  unlockAudio,
+  playSound,
+  stopRecording,
+  exportSounds,
+  importSounds,
+} from "./sounds.ts";
 import { byId as $ } from "./dom.ts";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -118,6 +127,9 @@ function createWorker() {
     if (response.error) {
       p.reject(new Error(response.error));
     } else {
+      for (const sound of response.sounds ?? []) {
+        void playSound(sound);
+      }
       p.resolve(response);
     }
   };
@@ -196,6 +208,7 @@ function flushActQueue() {
   }
 }
 function enqueueAct() {
+  unlockAudio();
   stop();
   if (!worker || !state) {
     return;
@@ -247,6 +260,7 @@ function updateInspector() {
     dropdown.onchange = argsChanged;
     argsChanged();
     $("invoke").onclick = () => {
+      unlockAudio();
       stop();
       const method = dropdown.value;
       const args: number[] = [];
@@ -481,8 +495,33 @@ $("reset").onclick = () => {
     void resetWorld(activeCode, false);
   }
 };
+$("saveWorld").onclick = () => {
+  stop();
+  if (
+    !state ||
+    !editor ||
+    inFlight ||
+    editor.state.doc.toString() !== activeCode
+  ) {
+    status("Pause and apply any edited code before saving your world.", true);
+    return;
+  }
+  try {
+    if (!confirm("Replace prepare() with the current starting positions?")) {
+      return;
+    }
+    const source = saveWorldSource(activeCode, lesson.world, state);
+    editor.dispatch({
+      changes: { from: 0, to: editor.state.doc.length, insert: source },
+    });
+    void formatEditor(true);
+  } catch (error) {
+    status(error instanceof Error ? error.message : String(error), true);
+  }
+};
 $("act").onclick = enqueueAct;
 $("run").onclick = () => {
+  unlockAudio();
   if (running) {
     stop();
     status("Paused.");
@@ -555,7 +594,10 @@ function renderLesson(next: Lesson) {
   actorMethods = {};
   drawWorld(canvas, undefined, null);
   updateInspector();
+  stopRecording();
   lesson = next;
+  $("saveWorld").hidden = lesson.id !== "sound-and-worlds";
+  $("soundsPanel").hidden = lesson.id !== "sound-and-worlds";
   save("lesson", lesson.id);
   setCodeStatus("");
   $("lessonTabs").replaceChildren(
@@ -631,6 +673,7 @@ function renderLesson(next: Lesson) {
   void resetWorld(initial, false);
 }
 installClipboardDialog();
+installSounds();
 $<HTMLButtonElement>("copyCode").onclick = () =>
   void copyText(editor!.state.doc.toString(), $<HTMLButtonElement>("copyCode"));
 $("restore").onclick = () => {
@@ -645,6 +688,7 @@ $("restore").onclick = () => {
 $("export").onclick = () => {
   const data = {
     format: 1,
+    sounds: exportSounds(),
     name: "Greenstep project",
     lessons: Object.fromEntries(
       lessons.map((l) => [l.id, load(l.id + ":source") ?? l.source]),
@@ -666,8 +710,8 @@ $<HTMLInputElement>("import").onchange = async (event) => {
     return;
   }
   try {
-    if (file.size > 1024 * 1024) {
-      throw new Error("Project must be smaller than 1 MB.");
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Project must be smaller than 5 MB.");
     }
     const data = JSON.parse(await file.text());
     if (
@@ -689,6 +733,7 @@ $<HTMLInputElement>("import").onchange = async (event) => {
     if (!confirm("Replace your saved lesson code with this project?")) {
       return;
     }
+    importSounds(data.sounds);
     for (const l of included) {
       save(l.id + ":source", data.lessons[l.id]);
     }
