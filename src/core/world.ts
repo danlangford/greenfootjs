@@ -44,27 +44,42 @@ export class World {
       throw new Error("That object is already in the world.");
     }
 
+    // Validate before detaching from another world or changing ownership.
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      throw new Error("Location must be a finite number.");
+    }
+
+    const previous = actor.getAttachedWorld();
+    previous?.removeObject(actor);
     actor.attach(this);
-    actor.setLocation(x, y);
+    // Register before invoking student-overridable hooks: a thrown hook or a
+    // hook that moves the actor again must not leave a ghost attachment.
     this.actors.push(actor);
-    actor.addedToWorld(this);
+    actor.setLocation(x, y);
+    if (actor.getAttachedWorld() === this) {
+      actor.addedToWorld(this);
+    }
   }
 
   removeObject(actor: Actor): void {
+    if (actor.getAttachedWorld() !== this) {
+      return;
+    }
     this.actors = this.actors.filter((item) => item !== actor);
     actor.attach(null);
   }
 
-  getObjects<T extends Actor>(kind?: ActorClass<T>): T[] {
-    return this.actors.filter((actor) => !kind || actor instanceof kind) as T[];
+  getObjects(): Actor[];
+  getObjects<T extends Actor>(kind: ActorClass<T>): T[];
+  getObjects(kind?: ActorClass): Actor[] {
+    return this.actors.filter((actor) => !kind || actor instanceof kind);
   }
 
-  getObjectsAt<T extends Actor>(
-    x: number,
-    y: number,
-    kind?: ActorClass<T>,
-  ): T[] {
-    return this.getObjects(kind).filter((actor) => {
+  getObjectsAt(x: number, y: number): Actor[];
+  getObjectsAt<T extends Actor>(x: number, y: number, kind: ActorClass<T>): T[];
+  getObjectsAt(x: number, y: number, kind?: ActorClass): Actor[] {
+    const actors = kind ? this.getObjects(kind) : this.getObjects();
+    return actors.filter((actor) => {
       return actor.getX() === x && actor.getY() === y;
     });
   }

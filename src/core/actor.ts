@@ -148,7 +148,12 @@ export class Actor {
     return distance <= this.radius + other.radius;
   }
 
-  /** Internal world attachment, not part of the lesson API. */
+  /** @internal World ownership without throwing for an unplaced actor. */
+  getAttachedWorld(): World | null {
+    return this.world;
+  }
+
+  /** @internal World attachment, not part of the lesson API. */
   attach(world: World | null): void {
     this.world = world;
   }
