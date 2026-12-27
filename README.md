@@ -4,7 +4,7 @@ An offline-first TypeScript playground for exploring worlds, actors and object-o
 
 **[Open Greenstep](https://danlangford.github.io/greenfootjs/)**
 
-The GitHub repository and Pages path remain `greenfootjs`. The 2012 CoffeeScript prototype remains in the `greenfoot/` directory and Git history. The modern browser build does not use its old server or compiler.
+The GitHub repository and Pages path remain `greenfootjs`. The [2012 CoffeeScript prototype](https://github.com/danlangford/greenfootjs/tree/bdace14099b2c174a7f630e4355aaf786ab6897e) is preserved in Git history; the current tree contains only the modern TypeScript playground and its documentation, tests and deployment tooling.
 
 ## First lessons
 
