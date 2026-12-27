@@ -34,6 +34,7 @@ Neither lesson checkboxes nor website controls live in Actor or World. Those cla
 
 No server, account, analytics or API token is required. Code and lesson progress stay in this browser's localStorage. The original storage keys remain intact so existing users keep their work. Export/import JSON for backups.
 
+* Choose an actor class and click or tap repeatedly to place objects. Choose another class or Select / inspect to switch tools; Escape exits placement when the world or palette has focus. Overlapping objects are allowed.
 * **Copy code** copies the current editor, including unapplied changes; example snippets have their own Copy buttons.
 * Declare a named subclass of Actor in scenario.ts and Apply code; concrete Actor subclasses automatically appear in the class palette. No-argument methods authored in a subclass appear in the object inspector.
 * **Format code** fixes indentation and spacing without executing code. **Apply code** formats then compiles locally and creates a new world. Invalid/incomplete code is left untouched, with a diagnostic beside the editor. Pasting never reformats immediately: a student can finish their fragment and keep their caret.

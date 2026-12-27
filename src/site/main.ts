@@ -58,7 +58,7 @@ let state: WorldState | undefined,
   generation = 0,
   serial = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
-let queuedSteps = 0;
+const queuedActions: { command: Command; success: string }[] = [];
 let actorMethods: Record<string, ActorMethod[]> = {};
 const pending = new Map<
   number,
@@ -81,7 +81,7 @@ function stop() {
 }
 function shutdown() {
   stop();
-  queuedSteps = 0;
+  queuedActions.length = 0;
   generation++;
   worker?.terminate();
   worker = undefined;
@@ -190,38 +190,53 @@ async function doCommand(cmd: Command, success?: string) {
   } catch (error) {
     if (g === generation) {
       stop();
-      queuedSteps = 0;
+      queuedActions.length = 0;
       status(error instanceof Error ? error.message : String(error), true);
     }
   } finally {
     if (g === generation) {
       inFlight = false;
-      flushActQueue();
+      flushActionQueue();
     }
   }
 }
-// A tap is one turn, even if the previous worker request has not replied yet.
-function flushActQueue() {
-  if (!inFlight && queuedSteps > 0 && worker && state) {
-    queuedSteps--;
-    void doCommand({ type: "tick" }, "One Act completed.");
+// Each deliberate tap is processed in order, even while the worker is busy.
+function flushActionQueue() {
+  if (!inFlight && worker && state) {
+    const action = queuedActions.shift();
+    if (action) {
+      void doCommand(action.command, action.success);
+    }
   }
 }
-function enqueueAct() {
-  unlockAudio();
+
+function enqueueAction(command: Command, success: string) {
   stop();
   if (!worker || !state) {
     return;
   }
-  queuedSteps++;
-  flushActQueue();
+  queuedActions.push({ command, success });
+  flushActionQueue();
+}
+
+function enqueueAct() {
+  unlockAudio();
+  enqueueAction({ type: "tick" }, "One Act completed.");
 }
 function choosePlacement(kind: string | null) {
   placing = kind;
   $("palette")
     .querySelectorAll("button")
-    .forEach((b) => b.classList.toggle("chosen", b.dataset.kind === kind));
+    .forEach((button) => {
+      const chosen = button.dataset.kind === kind;
+      button.classList.toggle("chosen", chosen);
+      button.setAttribute("aria-pressed", String(chosen));
+    });
   $("select").classList.toggle("chosen", kind === null);
+  $("select").setAttribute("aria-pressed", String(kind === null));
+  $("activeTool").textContent = kind
+    ? "Placing " + kind + " objects"
+    : "Select / inspect mode";
   canvas.classList.toggle("placing", kind !== null);
   $("hint").textContent = kind
     ? "Click here to place " + kind
@@ -229,7 +244,6 @@ function choosePlacement(kind: string | null) {
 }
 function selectActor(actor: ActorState | undefined) {
   selected = actor?.id ?? null;
-  choosePlacement(null);
   drawWorld(canvas, state, selected);
   updateInspector();
 }
@@ -312,14 +326,10 @@ canvas.onclick = (event) => {
   canvas.focus();
   if (placing) {
     const kind = placing;
-    stop();
-    void doCommand(
+    enqueueAction(
       { type: "add", kind, x, y },
       kind + " created at (" + x + ", " + y + ").",
     );
-    if (!event.shiftKey) {
-      choosePlacement(null);
-    }
   } else {
     selectActor(hitTest(state, x, y));
   }
@@ -329,11 +339,16 @@ canvas.oncontextmenu = (event) => {
   if (state) {
     const { x, y } = coords(event);
     stop();
+    choosePlacement(null);
     selectActor(hitTest(state, x, y));
   }
 };
 function keyboard(event: KeyboardEvent, down: boolean) {
   const key = event.key;
+  if (key === "Escape" && down) {
+    choosePlacement(null);
+    return;
+  }
   if (
     !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(key) ||
     !worker
@@ -406,7 +421,9 @@ async function resetWorld(code: string, applied: boolean) {
     if (result.state) {
       updateWorld(result.state);
     }
-    choosePlacement(classNames[0] ?? null);
+    choosePlacement(
+      result.state?.actors.length ? null : (classNames[0] ?? null),
+    );
     status(
       applied
         ? "Code applied. Create an actor to try it out."
@@ -550,6 +567,11 @@ $("run").onclick = () => {
   void loop();
 };
 $("select").onclick = () => choosePlacement(null);
+$("palette").onkeydown = (event) => {
+  if (event.key === "Escape") {
+    choosePlacement(null);
+  }
+};
 function completeMilestone(milestone: Milestone) {
   const index = lesson.steps.findIndex((step) => step.milestone === milestone);
   if (index < 0) {
@@ -573,6 +595,7 @@ function renderPalette(classNames: string[]) {
       const b = document.createElement("button");
       b.className = "class-button";
       b.dataset.kind = kind;
+      b.setAttribute("aria-pressed", "false");
       b.textContent = "↳  " + kind + "  +";
       b.onclick = () => {
         selected = null;
