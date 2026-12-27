@@ -41,6 +41,12 @@ button, .import-label, .step label, input[type="range"], input[type="checkbox"],
 #trimSound input {width:100%;min-width:0;margin:.2rem 0 .5rem;padding:.4rem;border:1px solid #d9e3d5;border-radius:5px}
 #trimSound .small {display:block;margin:.35rem 0}
 
-.steering {display:flex;gap:.5rem;margin-top:.5rem}
-.steering button {flex:1;min-height:44px;touch-action:none;user-select:none}
-.steering button[aria-pressed="true"] {background:#dcf0cf;border-color:#71945c}
+.steering {margin-top:.65rem}
+.steering p {font-size:.75rem;line-height:1.4;color:#526b59;margin:.25rem 0 .45rem}
+.steer-buttons {display:flex;gap:.5rem}
+.steer-buttons button {
+  flex:1;min-height:44px;touch-action:none;user-select:none;
+  -webkit-user-select:none;-webkit-touch-callout:none;
+}
+.steer-buttons button.held {background:#dcf0cf;border-color:#71945c;box-shadow:inset 0 0 0 2px #71945c}
+

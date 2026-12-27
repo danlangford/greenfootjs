@@ -2,6 +2,7 @@ import "./style.css";
 import { basicSetup, EditorView } from "codemirror";
 import { javascript } from "@codemirror/lang-javascript";
 import { compilerRequest } from "./compiler-client.ts";
+import { installSteering } from "./steering.ts";
 import type { compileScenario } from "./compiler.ts";
 import type { ActorMethod } from "../core/actor-methods.ts";
 import { lessons } from "../lessons/lessons.ts";
@@ -125,6 +126,7 @@ function stop() {
 }
 function shutdown() {
   stop();
+  steering.clear();
   queuedActions.length = 0;
   generation++;
   worker?.terminate();
@@ -395,69 +397,20 @@ canvas.oncontextmenu = (event) => {
     selectActor(hitTest(state, x, y));
   }
 };
-function keyboard(event: KeyboardEvent, down: boolean) {
-  const key = event.key;
-  if (key === "Escape" && down) {
-    choosePlacement(null);
-    return;
-  }
-  if (
-    !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(key) ||
-    !worker
-  ) {
-    return;
-  }
-  event.preventDefault();
-  if (event.repeat && down) {
-    return;
-  }
-  void command({ type: "key", key, down }).catch(() => {});
-}
-// Touch learners can steer at the same time as the simulation runs.
-function bindSteering(button: HTMLButtonElement, key: string) {
-  function set(down: boolean) {
+const steering = installSteering(
+  canvas,
+  $<HTMLButtonElement>("steerLeft"),
+  $<HTMLButtonElement>("steerRight"),
+  (key, down) => {
     if (worker) {
       void command({ type: "key", key, down }).catch(() => {});
     }
-    button.setAttribute("aria-pressed", String(down));
-  }
-  button.onpointerdown = (event) => {
-    event.preventDefault();
-    button.setPointerCapture(event.pointerId);
-    set(true);
-  };
-  button.onpointerup = () => set(false);
-  button.onpointercancel = () => set(false);
-  button.onlostpointercapture = () => set(false);
-  button.onkeydown = (event) => {
-    if ([" ", "Enter"].includes(event.key)) {
-      event.preventDefault();
-      if (!event.repeat) {
-        set(true);
-      }
-    }
-  };
-  button.onkeyup = (event) => {
-    if ([" ", "Enter"].includes(event.key)) {
-      event.preventDefault();
-      set(false);
-    }
-  };
-  button.onblur = () => set(false);
-}
-bindSteering($<HTMLButtonElement>("steerLeft"), "left");
-bindSteering($<HTMLButtonElement>("steerRight"), "right");
+  },
+);
 
-canvas.onkeydown = (e) => keyboard(e, true);
-canvas.onkeyup = (e) => keyboard(e, false);
-canvas.onblur = () => {
-  if (worker) {
-    void command({ type: "clearKeys" }).catch(() => {});
-  }
-};
-window.addEventListener("blur", () => {
-  if (worker) {
-    void command({ type: "clearKeys" }).catch(() => {});
+canvas.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    choosePlacement(null);
   }
 });
 
@@ -675,6 +628,7 @@ $("run").onclick = () => {
   unlockAudio();
   if (running) {
     stop();
+    steering.clearVirtual();
     status("Paused.");
     return;
   }
@@ -831,6 +785,23 @@ function renderLesson(next: Lesson) {
   $("saveState").textContent = "Saved on this device";
   void resetWorld(initial, false);
 }
+// Keep the one class palette adjacent to the canvas on narrower screens.
+const compactLayout = matchMedia("(max-width: 1080px)");
+function positionPalette() {
+  const palettePanel = $("palettePanel");
+  const focus = document.activeElement;
+  if (compactLayout.matches) {
+    document.querySelector(".world-panel")!.after(palettePanel);
+  } else {
+    document.querySelector(".class-panel")!.prepend(palettePanel);
+  }
+  if (focus instanceof HTMLElement && palettePanel.contains(focus)) {
+    focus.focus({ preventScroll: true });
+  }
+}
+compactLayout.addEventListener("change", positionPalette);
+positionPalette();
+
 installClipboardDialog();
 installSounds();
 $<HTMLButtonElement>("copyCode").onclick = () =>
