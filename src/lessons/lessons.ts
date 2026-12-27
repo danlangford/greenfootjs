@@ -276,4 +276,92 @@ if (worm !== null) {
       },
     ],
   },
+  {
+    id: "sound-and-worlds",
+    number: "04",
+    title: "Save worlds and add sounds",
+    subtitle:
+      "Recreate starting positions using code, then give your crab a sound.",
+    world: "CrabWorld",
+    classOrder: ["Crab", "Worm"],
+    source: `class CrabWorld extends World {
+  constructor() {
+    super(600, 400, 1);
+    this.prepare();
+  }
+
+  prepare() {
+    // Save world will write your starting objects here.
+  }
+}
+
+class Worm extends Actor {
+  constructor() {
+    super();
+    this.setImage("worm");
+    this.setCollisionRadius(12);
+  }
+}
+
+class Crab extends Actor {
+  constructor() {
+    super();
+    this.setImage("crab");
+    this.setCollisionRadius(18);
+  }
+
+  act() {
+    this.moveAndTurn();
+    this.eat();
+  }
+
+  moveAndTurn() {
+    if (Greenfoot.isKeyDown("left")) {
+      this.turn(-5);
+    }
+    if (Greenfoot.isKeyDown("right")) {
+      this.turn(5);
+    }
+    this.move(5);
+  }
+
+  eat() {
+    const worm = this.getOneObjectAtOffset(0, 0, Worm);
+    if (worm !== null) {
+      const world = this.getWorld();
+      world.removeObject(worm);
+    }
+  }
+}
+`,
+    steps: [
+      {
+        title: "Arrange a starting world",
+        detail:
+          "Place one Crab and several Worms. Stop the simulation and click Save world. Look at the prepare() method in your world class: it now contains the TypeScript instructions to create those objects.",
+      },
+      {
+        title: "Try the saved world",
+        detail:
+          "Click Act or Run to move the crab and eat worms. Reset world restores the arrangement you saved. Try changing a coordinate in prepare() and Apply code to see that change take effect.",
+      },
+      {
+        title: "Give the crab a sound",
+        detail:
+          "Inside the if block of eat(), after world.removeObject(worm), add the following statement. Apply code and let the crab reach a worm. The built-in sound plays only when a worm is eaten.",
+        snippet: 'Greenfoot.playSound("eat");',
+      },
+      {
+        title: "Record a new sound",
+        detail:
+          "Use the Sounds panel to record a short sound (up to three seconds). Allow microphone access when prompted, preview it, trim the start or end, and save it with a name such as crunch. It stays on this device.",
+      },
+      {
+        title: "Use your recording",
+        detail:
+          "Change the sound name in eat() to the name you saved, Apply code, and feed your crab. Try resetting the world again.",
+        snippet: 'Greenfoot.playSound("crunch");',
+      },
+    ],
+  },
 ];

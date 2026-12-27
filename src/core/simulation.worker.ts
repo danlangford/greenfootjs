@@ -1,3 +1,4 @@
+import { takeSoundRequests } from "./greenfoot.ts";
 import { Actor, World, Greenfoot } from "./runtime.ts";
 import type { WorldState } from "./runtime.ts";
 import { describeActorMethods } from "./actor-methods.ts";
@@ -19,6 +20,7 @@ export type Response = {
   result?: string;
   actorMethods?: Record<string, ActorMethod[]>;
   error?: string;
+  sounds?: string[];
 };
 let world: World | null = null;
 let classes: Record<string, Class> = {};
@@ -26,6 +28,7 @@ let actorMethods: Record<string, ActorMethod[]> = {};
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 scope.onmessage = (event: MessageEvent<Request>) => {
   const request = event.data;
+  takeSoundRequests();
   try {
     let value: unknown;
     if (request.type === "init") {
@@ -127,6 +130,7 @@ scope.onmessage = (event: MessageEvent<Request>) => {
       requestId: request.requestId,
       state: world?.snapshot(),
       result: value === undefined ? undefined : String(value),
+      sounds: takeSoundRequests(),
       actorMethods: request.type === "init" ? actorMethods : undefined,
     } satisfies Response);
   } catch (error) {
