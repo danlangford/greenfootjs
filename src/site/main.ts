@@ -1,7 +1,8 @@
 import "./style.css";
 import { basicSetup, EditorView } from "codemirror";
 import { javascript } from "@codemirror/lang-javascript";
-import { compileScenario } from "./compiler.ts";
+import { compilerRequest } from "./compiler-client.ts";
+import type { compileScenario } from "./compiler.ts";
 import type { ActorMethod } from "../core/actor-methods.ts";
 import { lessons } from "../lessons/lessons.ts";
 import { observedMilestones } from "../lessons/progress.ts";
@@ -13,7 +14,6 @@ import type { Command, Response } from "../core/simulation.worker.ts";
 import { drawWorld, hitTest } from "./render.ts";
 import { appMarkup } from "./layout.ts";
 import { copyText, installClipboardDialog } from "./clipboard.ts";
-import { saveWorldSource } from "./save-world.ts";
 import {
   installSounds,
   unlockAudio,
@@ -467,14 +467,37 @@ function setCodeStatus(text: string, error = false) {
   element.classList.toggle("error", error);
 }
 
+let checkRevision = 0;
+
 async function resetWorld(code: string, applied: boolean) {
+  stop();
+  const revision = ++checkRevision;
+  const view = editor;
+  const currentText = view?.state.doc.toString();
+  function current() {
+    return (
+      revision === checkRevision &&
+      view === editor &&
+      currentText === view?.state.doc.toString()
+    );
+  }
+
   let compiled: ReturnType<typeof compileScenario>;
+  setCodeStatus("Checking TypeScript locally…");
   try {
-    compiled = compileScenario(code);
+    const response = await compilerRequest({ type: "compile", source: code });
+    if (!current()) {
+      return false;
+    }
+    if (response.type !== "compiled") {
+      throw new Error("Compiler returned an unexpected response.");
+    }
+    compiled = response.compiled;
   } catch (error) {
-    const message = formattingError(error);
-    status(message, true);
-    setCodeStatus(message, true);
+    if (current()) {
+      setCodeStatus(formattingError(error), true);
+      status("Code was not applied. Your previous world is unchanged.");
+    }
     return false;
   }
   resetRuntimeIssues();
@@ -512,6 +535,7 @@ async function resetWorld(code: string, applied: boolean) {
     choosePlacement(
       result.state?.actors.length ? null : (classNames[0] ?? null),
     );
+    setCodeStatus("TypeScript checked successfully.");
     status(
       applied
         ? "Code applied. Create an actor to try it out."
@@ -520,9 +544,13 @@ async function resetWorld(code: string, applied: boolean) {
     return true;
   } catch (error) {
     if (g === generation) {
-      const message = formattingError(error);
-      status(message, true);
-      setCodeStatus(message, true);
+      const detail = formattingError(error);
+      reportRuntimeIssue("initialization", "World could not start: " + detail);
+      status("Simulation stopped.", true);
+      setCodeStatus(
+        "TypeScript checked successfully; world initialization failed.",
+        true,
+      );
     }
     return false;
   } finally {
@@ -576,7 +604,7 @@ async function formatEditor(applyAfter: boolean) {
       const applied = await resetWorld(result.code, true);
       if (applied && view === editor) {
         $("saveState").textContent = "Saved on this device";
-        setCodeStatus("Code formatted and applied.");
+        setCodeStatus("Code formatted, type-checked and applied.");
       }
     } else {
       setCodeStatus("Code formatted. Apply when you are ready to run it.");
@@ -600,7 +628,7 @@ $("reset").onclick = () => {
     void resetWorld(activeCode, false);
   }
 };
-$("saveWorld").onclick = () => {
+$("saveWorld").onclick = async () => {
   stop();
   if (
     !state ||
@@ -615,9 +643,27 @@ $("saveWorld").onclick = () => {
     if (!confirm("Replace prepare() with the current starting positions?")) {
       return;
     }
-    const source = saveWorldSource(activeCode, lesson.world, state);
-    editor.dispatch({
-      changes: { from: 0, to: editor.state.doc.length, insert: source },
+    const view = editor;
+    const original = activeCode;
+    const originalGeneration = generation;
+    const result = await compilerRequest({
+      type: "saveWorld",
+      source: original,
+      worldName: lesson.world,
+      state,
+    });
+    if (
+      view !== editor ||
+      originalGeneration !== generation ||
+      original !== view.state.doc.toString()
+    ) {
+      return;
+    }
+    if (result.type !== "savedWorld") {
+      throw new Error("Compiler returned an unexpected response.");
+    }
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: result.source },
     });
     void formatEditor(true);
   } catch (error) {

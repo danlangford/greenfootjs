@@ -30,7 +30,7 @@ The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](http
 | `src/lessons/` | Starter scenario source, teaching instructions and simple observable milestone rules. |
 | `src/site/` | The browser interface, drawing, editor, clipboard formatting, world-source generation and local sound recording. |
 
-Neither lesson checkboxes nor website controls live in Actor or World. Those classes can be used without a DOM, editor or lesson. Core and teaching modules do not import the website. Tests cover the core, scenario behavior, milestone rules and formatting.
+Neither lesson checkboxes nor website controls live in Actor or World. Those classes can be used without a DOM, editor or lesson. Core and teaching modules do not import the website. Tests cover the core, scenario behavior, milestone rules, formatting and strict student type checking. The declaration-generation script uses the actual runtime and pinned TypeScript standard library; it runs automatically before tests, typecheck, and development.
 
 ## Using the playground
 
@@ -39,7 +39,7 @@ No server, account, analytics or API token is required. Code and lesson progress
 * Choose an actor class and click or tap repeatedly to place objects. Choose another class or Select / inspect to switch tools; Escape exits placement when the world or palette has focus. Overlapping objects are allowed.
 * **Copy code** copies the current editor, including unapplied changes; example snippets have their own Copy buttons.
 * Declare a named subclass of Actor in scenario.ts and Apply code; concrete Actor subclasses automatically appear in the class palette. No-argument methods authored in a subclass appear in the object inspector.
-* **Format code** fixes indentation and spacing without executing code. **Apply code** formats then compiles locally and creates a new world. Invalid/incomplete code is left untouched, with a diagnostic beside the editor. Pasting never reformats immediately: a student can finish their fragment and keep their caret.
+* **Format code** fixes indentation and spacing without executing code. **Apply code** formats and strictly type-checks locally against declarations generated from the actual core simulation API. Only valid code creates a new world. Syntax or type errors are reported beside the editor, preserving the previously running world. Pasting never reformats immediately: a student can finish their fragment and keep their caret.
 * A few lesson boxes auto-check only when the underlying simulation confirms a simple action happened. Learners can always check/uncheck manually; subjective exercises and code challenges remain manual.
 * After the production page says **Ready offline**, the service worker has cached the app, code editor, TypeScript compiler, formatter, and simulation worker.
 
@@ -47,7 +47,7 @@ Lesson 4’s Save world replaces only prepare() in the world class with construc
 
 Do not import or execute untrusted projects. A runaway script is terminated in a separate worker, but this is not a hostile-code security sandbox.
 
-Greenstep is a small first slice, not a fully compatible Greenfoot port. Syntax/transpilation errors and runtime errors are displayed; full semantic TypeScript diagnostics, image uploading and the broader audio API are future work.
+Greenstep is a small first slice, not a fully compatible Greenfoot port. Syntax/transpilation errors and runtime errors are displayed; strict semantic TypeScript diagnostics run locally in a compiler worker. Editor completion, image uploading and the broader audio API are future work.
 
 ## Development
 
