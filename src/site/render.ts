@@ -58,6 +58,31 @@ function drawSprite(ctx: CanvasRenderingContext2D, sprite: string) {
     ctx.stroke();
     return;
   }
+  if (sprite === "lobster") {
+    // Original elongated lobster with two large claws facing forward.
+    ctx.strokeStyle = "#752f40";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-10 + i * 7, side * 5);
+        ctx.lineTo(-15 + i * 7, side * 14);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(5, side * 6);
+      ctx.lineTo(16, side * 13);
+      ctx.stroke();
+      ellipse(ctx, 22, side * 13, 10, 7, "#a13e50");
+      ellipse(ctx, 28, side * 10, 3, 3, "#ead8b6");
+      ellipse(ctx, 9, side * 4, 2, 2, "#30242b");
+    }
+    ellipse(ctx, -19, 0, 7, 8, "#a13e50");
+    ellipse(ctx, -10, 0, 10, 8, "#b95a69");
+    ellipse(ctx, 2, 0, 12, 9, "#c9565e");
+    return;
+  }
   if (sprite === "crab") {
     ctx.strokeStyle = "#a44537";
     ctx.lineWidth = 4;

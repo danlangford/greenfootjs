@@ -413,6 +413,41 @@ function keyboard(event: KeyboardEvent, down: boolean) {
   }
   void command({ type: "key", key, down }).catch(() => {});
 }
+// Touch learners can steer at the same time as the simulation runs.
+function bindSteering(button: HTMLButtonElement, key: string) {
+  function set(down: boolean) {
+    if (worker) {
+      void command({ type: "key", key, down }).catch(() => {});
+    }
+    button.setAttribute("aria-pressed", String(down));
+  }
+  button.onpointerdown = (event) => {
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    set(true);
+  };
+  button.onpointerup = () => set(false);
+  button.onpointercancel = () => set(false);
+  button.onlostpointercapture = () => set(false);
+  button.onkeydown = (event) => {
+    if ([" ", "Enter"].includes(event.key)) {
+      event.preventDefault();
+      if (!event.repeat) {
+        set(true);
+      }
+    }
+  };
+  button.onkeyup = (event) => {
+    if ([" ", "Enter"].includes(event.key)) {
+      event.preventDefault();
+      set(false);
+    }
+  };
+  button.onblur = () => set(false);
+}
+bindSteering($<HTMLButtonElement>("steerLeft"), "left");
+bindSteering($<HTMLButtonElement>("steerRight"), "right");
+
 canvas.onkeydown = (e) => keyboard(e, true);
 canvas.onkeyup = (e) => keyboard(e, false);
 canvas.onblur = () => {
@@ -673,8 +708,9 @@ function renderLesson(next: Lesson) {
   updateInspector();
   stopRecording();
   lesson = next;
-  $("saveWorld").hidden = lesson.id !== "sound-and-worlds";
-  $("soundsPanel").hidden = lesson.id !== "sound-and-worlds";
+  $("saveWorld").hidden = !lesson.saveWorld;
+  $("soundsPanel").hidden = !lesson.sounds;
+  $("steering").hidden = !lesson.steering;
   save("lesson", lesson.id);
   setCodeStatus("");
   $("lessonTabs").replaceChildren(

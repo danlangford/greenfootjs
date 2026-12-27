@@ -40,3 +40,7 @@ button, .import-label, .step label, input[type="range"], input[type="checkbox"],
 .recording-waveform {width:100%;height:auto;aspect-ratio:480/132;border:1px solid #d9e3d5;border-radius:6px;cursor:default;margin-top:.6rem}
 #trimSound input {width:100%;min-width:0;margin:.2rem 0 .5rem;padding:.4rem;border:1px solid #d9e3d5;border-radius:5px}
 #trimSound .small {display:block;margin:.35rem 0}
+
+.steering {display:flex;gap:.5rem;margin-top:.5rem}
+.steering button {flex:1;min-height:44px;touch-action:none;user-select:none}
+.steering button[aria-pressed="true"] {background:#dcf0cf;border-color:#71945c}

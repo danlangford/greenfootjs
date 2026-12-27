@@ -1,3 +1,4 @@
+import { predatorLesson } from "./predators.ts";
 import type { Milestone } from "./progress.ts";
 
 export type Lesson = {
@@ -7,6 +8,9 @@ export type Lesson = {
   subtitle: string;
   world: string;
   classOrder: string[];
+  saveWorld?: boolean;
+  sounds?: boolean;
+  steering?: boolean;
   source: string;
   steps: {
     title: string;
@@ -118,6 +122,7 @@ class Wombat extends Actor {
   },
   {
     id: "little-crab",
+    steering: true,
     number: "02",
     title: "Make a little crab",
     subtitle: "Write your first actor and see each instruction take effect.",
@@ -168,7 +173,7 @@ class Crab extends Actor {
       {
         title: "Take control",
         detail:
-          "Use the arrow keys while the world has focus. Multiple crabs run the same class code.",
+          "Use the arrow keys while the world has focus, or hold a turn button. Multiple crabs run the same class code.",
         snippet:
           'if (Greenfoot.isKeyDown("left")) {\n  this.turn(-5);\n}\nif (Greenfoot.isKeyDown("right")) {\n  this.turn(5);\n}\nthis.move(5);',
       },
@@ -176,6 +181,7 @@ class Crab extends Actor {
   },
   {
     id: "hungry-crab",
+    steering: true,
     number: "03",
     title: "Feed the crab",
     subtitle:
@@ -278,6 +284,9 @@ if (worm !== null) {
   },
   {
     id: "sound-and-worlds",
+    saveWorld: true,
+    sounds: true,
+    steering: true,
     number: "04",
     title: "Save worlds and add sounds",
     subtitle:
@@ -364,4 +373,5 @@ class Crab extends Actor {
       },
     ],
   },
+  predatorLesson,
 ];

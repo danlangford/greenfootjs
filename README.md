@@ -14,7 +14,9 @@ The GitHub repository and Pages path remain `greenfootjs`. The [2012 CoffeeScrip
 
 * **Lesson 4: Save worlds and add sounds** — generate readable preparation code from the current arrangement, reset to that layout, play a built-in sound effect and record, trim, and save local sounds.
 
-The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](https://www.greenfoot.org/doc/tut-1), [Writing code](https://www.greenfoot.org/doc/tut-2), [Detecting and removing actors](https://www.greenfoot.org/doc/tut-3), and [Saving worlds and sound](https://www.greenfoot.org/doc/tut-4). The lesson text, runtime and vector sprites in Greenstep are independently authored; no original Java code, images, or tutorial prose are bundled in the new app. The original Greenfoot engine uses GPLv2 with Classpath Exception. Greenstep is not affiliated with the original project.
+* **Lesson 5: Add a wandering enemy** — author a Lobster, detect a crab, compare random turning each Act with a 10% chance, use signed symmetric angles, avoid edges, and save/play a world.
+
+The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](https://www.greenfoot.org/doc/tut-1), [Writing code](https://www.greenfoot.org/doc/tut-2), [Detecting and removing actors](https://www.greenfoot.org/doc/tut-3), [Saving worlds and sound](https://www.greenfoot.org/doc/tut-4), and [Adding a randomly moving enemy](https://www.greenfoot.org/doc/tut-5). The lesson text, runtime and vector sprites in Greenstep are independently authored; no original Java code, images, or tutorial prose are bundled in the new app. The original Greenfoot engine uses GPLv2 with Classpath Exception. Greenstep is not affiliated with the original project.
 
 ## Where the code lives
 
