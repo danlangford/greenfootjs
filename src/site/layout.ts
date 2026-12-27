@@ -12,7 +12,7 @@ export const appMarkup = `
       <div class="panel-heading"><div><div class="eyebrow">YOUR WORLD</div><strong id="worldName"></strong></div><span class="small" id="worldInfo"></span></div>
       <div class="world-area"><canvas id="world" width="600" height="400" tabindex="0" role="img" aria-label="Greenstep simulation world"></canvas><span id="hint" class="canvas-hint"></span></div>
       <div class="world-controls"><button id="act" class="primary">▶ Act</button><button id="run" class="primary">▷ Run</button><button id="reset">↻ Reset world</button><button id="saveWorld" hidden>Save world</button><label class="speed">Speed <input type="range" id="speed" min="1" max="30" value="6" aria-label="Simulation speed"></label></div>
-      <p id="message" class="message" aria-live="polite">Choose an actor to begin.</p>
+      <p id="message" class="message" aria-live="polite">Choose an actor to begin.</p><div id="runtimeIssue" class="runtime-issue" hidden><p id="runtimeIssueText" role="alert"></p><button id="clearRuntimeIssue">Dismiss</button></div>
     </div>
     <div class="panel editor-panel">
       <div class="panel-heading editor-heading"><div><div class="eyebrow">SOURCE CODE</div><strong>scenario.ts</strong></div><span class="small" id="saveState">Saved on this device</span><button id="copyCode" aria-describedby="copyStatus">Copy code</button><button id="formatCode" aria-describedby="codeStatus">Format code</button><button id="restore">Restore example</button><button class="primary" id="apply">Apply code</button></div>

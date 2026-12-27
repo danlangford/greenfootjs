@@ -72,6 +72,50 @@ function status(text: string, error = false) {
   message.textContent = text;
   message.classList.toggle("error", error);
 }
+// Playback failures are nonfatal: keep the warning separate from the Act status
+// and from source-code diagnostics. Do not announce the same error repeatedly.
+const reportedIssues = new Set<string>();
+let displayedIssue: string | undefined;
+
+function reportRuntimeIssue(key: string, text: string) {
+  if (reportedIssues.has(key)) {
+    return;
+  }
+  reportedIssues.add(key);
+  displayedIssue = key;
+  $("runtimeIssueText").textContent = text;
+  $("runtimeIssue").hidden = false;
+}
+
+function clearRuntimeIssue() {
+  displayedIssue = undefined;
+  $("runtimeIssue").hidden = true;
+  $("runtimeIssueText").textContent = "";
+}
+
+function resetRuntimeIssues() {
+  clearRuntimeIssue();
+  reportedIssues.clear();
+}
+
+async function playRuntimeSound(name: string, currentGeneration: number) {
+  const error = await playSound(name);
+  if (currentGeneration !== generation) {
+    return;
+  }
+  const key = "sound:" + name;
+  if (error) {
+    reportRuntimeIssue(key, "Sound error (simulation continues): " + error);
+  } else {
+    reportedIssues.delete(key);
+    if (displayedIssue === key) {
+      clearRuntimeIssue();
+    }
+  }
+}
+
+$("clearRuntimeIssue").onclick = clearRuntimeIssue;
+
 function stop() {
   running = false;
   if (timer) {
@@ -101,10 +145,11 @@ function command(cmd: Command): Promise<Response> {
     const timeout = setTimeout(() => {
       pending.delete(requestId);
       shutdown();
-      status(
-        "Code stopped responding. Review your act method and Apply code again.",
-        true,
+      reportRuntimeIssue(
+        "timeout",
+        "Execution stopped: code stopped responding. Review your act method and Apply code again.",
       );
+      status("Simulation stopped.", true);
       reject(new Error("The simulation timed out."));
     }, 1600);
     pending.set(requestId, { resolve, reject, timer: timeout });
@@ -128,17 +173,18 @@ function createWorker() {
       p.reject(new Error(response.error));
     } else {
       for (const sound of response.sounds ?? []) {
-        void playSound(sound);
+        void playRuntimeSound(sound, generation);
       }
       p.resolve(response);
     }
   };
   worker.onerror = () => {
     shutdown();
-    status(
-      "The simulation could not run. Check your code and apply it again.",
-      true,
+    reportRuntimeIssue(
+      "worker",
+      "Execution stopped: the simulation could not run. Check your code and Apply again.",
     );
+    status("Simulation stopped.", true);
   };
 }
 function updateWorld(newState: WorldState) {
@@ -170,6 +216,10 @@ async function doCommand(cmd: Command, success?: string) {
     if (g !== generation) {
       return;
     }
+    if (displayedIssue?.startsWith("execution:")) {
+      reportedIssues.delete(displayedIssue);
+      clearRuntimeIssue();
+    }
     if (reply.state) {
       updateWorld(reply.state);
       const milestones = observedMilestones(
@@ -191,7 +241,9 @@ async function doCommand(cmd: Command, success?: string) {
     if (g === generation) {
       stop();
       queuedActions.length = 0;
-      status(error instanceof Error ? error.message : String(error), true);
+      const detail = error instanceof Error ? error.message : String(error);
+      reportRuntimeIssue("execution:" + detail, "Execution stopped: " + detail);
+      status("Simulation paused.", true);
     }
   } finally {
     if (g === generation) {
@@ -390,6 +442,7 @@ async function resetWorld(code: string, applied: boolean) {
     setCodeStatus(message, true);
     return false;
   }
+  resetRuntimeIssues();
   shutdown();
   selected = null;
   lastInspected = null;
@@ -609,6 +662,7 @@ function renderPalette(classNames: string[]) {
 }
 
 function renderLesson(next: Lesson) {
+  resetRuntimeIssues();
   shutdown();
   state = undefined;
   activeCode = "";
