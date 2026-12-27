@@ -15,3 +15,5 @@ node_modules
 npm-debug.log
 dist/
 .vite/
+
+src/site/scenario-types.generated.ts
