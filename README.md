@@ -49,7 +49,7 @@ Greenstep is a small first slice, not a fully compatible Greenfoot port. Syntax/
 
 ## Development
 
-Requires Node 22 or newer.
+Requires Node 22 or newer. See [contributor guidance](CONTRIBUTING.md) for the original-Greenfoot-first design rule.
 
 ```sh
 npm ci

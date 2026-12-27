@@ -35,3 +35,8 @@ button, .import-label, .step label, input[type="range"], input[type="checkbox"],
 .runtime-issue {display:flex;align-items:center;gap:.65rem;justify-content:space-between;margin-top:.7rem;padding:.7rem;border:1px solid #d69ba0;border-left:4px solid #a83236;border-radius:6px;background:#fff0f0;color:#8e252b}
 .runtime-issue p {font-size:.86rem;line-height:1.45;font-weight:700;margin:0;overflow-wrap:anywhere;min-width:0}
 .runtime-issue button {flex-shrink:0}
+
+/* The waveform is an overview, not an interactive world canvas. */
+.recording-waveform {width:100%;height:auto;aspect-ratio:480/132;border:1px solid #d9e3d5;border-radius:6px;cursor:default;margin-top:.6rem}
+#trimSound input {width:100%;min-width:0;margin:.2rem 0 .5rem;padding:.4rem;border:1px solid #d9e3d5;border-radius:5px}
+#trimSound .small {display:block;margin:.35rem 0}

@@ -1,4 +1,5 @@
 import { byId as $ } from "./dom.ts";
+import { drawWaveform } from "./waveform.ts";
 
 const builtIn = "eat";
 const maxSeconds = 3;
@@ -129,6 +130,17 @@ export async function playSound(name: string): Promise<string | undefined> {
   }
 }
 
+function updateWaveform() {
+  if (recording) {
+    drawWaveform(
+      $<HTMLCanvasElement>("recordingWaveform"),
+      recording,
+      Number($<HTMLInputElement>("trimStart").value),
+      Number($<HTMLInputElement>("trimEnd").value),
+    );
+  }
+}
+
 function trimmedBuffer(): AudioBuffer {
   if (!recording) {
     throw new Error("Record a sound first.");
@@ -237,6 +249,7 @@ async function record() {
         end.max = String(recording.duration);
         end.value = String(Math.min(recording.duration, maxSeconds));
         $("trimSound").hidden = false;
+        updateWaveform();
         status("Recording ready. Preview and trim it before saving.");
       } catch {
         status("Could not decode that recording. Try again.");
@@ -263,6 +276,8 @@ async function record() {
 
 export function installSounds() {
   refresh();
+  $("trimStart").oninput = updateWaveform;
+  $("trimEnd").oninput = updateWaveform;
   const choice = $<HTMLSelectElement>("soundChoice");
   choice.onchange = () =>
     $("deleteSound").toggleAttribute("disabled", choice.value === builtIn);
