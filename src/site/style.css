@@ -29,3 +29,9 @@ button, .import-label, .step label, input[type="range"], input[type="checkbox"],
 /* Lesson navigation can wrap instead of overflowing a phone screen. */
 .lesson-tabs {flex-wrap:wrap}
 @media(max-width:720px){.lesson-tab{flex:1 1 140px}}
+
+/* Execution issues remain visible even when the simulation reports another successful Act. */
+.message.error {font-weight:700; overflow-wrap:anywhere}
+.runtime-issue {display:flex;align-items:center;gap:.65rem;justify-content:space-between;margin-top:.7rem;padding:.7rem;border:1px solid #d69ba0;border-left:4px solid #a83236;border-radius:6px;background:#fff0f0;color:#8e252b}
+.runtime-issue p {font-size:.86rem;line-height:1.45;font-weight:700;margin:0;overflow-wrap:anywhere;min-width:0}
+.runtime-issue button {flex-shrink:0}

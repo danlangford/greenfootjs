@@ -35,7 +35,9 @@ function validSounds(value: unknown): Sounds {
 }
 
 function status(message: string) {
-  $("soundStatus").textContent = message;
+  if ($("soundStatus").textContent !== message) {
+    $("soundStatus").textContent = message;
+  }
 }
 
 function refresh() {
@@ -103,7 +105,7 @@ function crunch(): AudioBuffer {
   return buffer;
 }
 
-export async function playSound(name: string) {
+export async function playSound(name: string): Promise<string | undefined> {
   try {
     if (name === builtIn) {
       playBuffer(crunch());
@@ -111,12 +113,19 @@ export async function playSound(name: string) {
       const bytes = await (await fetch(sounds[name])).arrayBuffer();
       playBuffer(await audioContext().decodeAudioData(bytes));
     } else {
-      status("Sound not found: " + name);
-      return;
+      const message =
+        'No saved sound named "' +
+        name +
+        '". Save your recording or use an existing sound name.';
+      status(message);
+      return message;
     }
     status("Played sound: " + name);
   } catch {
-    status("Sound could not play. Try Preview to enable audio.");
+    const message =
+      'Could not play sound "' + name + '". Try Preview in the Sounds panel.';
+    status(message);
+    return message;
   }
 }
 
