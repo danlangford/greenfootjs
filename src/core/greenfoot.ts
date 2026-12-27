@@ -16,6 +16,9 @@ function normalizeKey(key: string): string {
 /** Familiar utility methods used by Greenfoot-style student programs. */
 export const Greenfoot = {
   getRandomNumber(max: number): number {
+    if (!Number.isInteger(max) || max <= 0) {
+      throw new Error("Random number limit must be a positive whole number.");
+    }
     return Math.floor(Math.random() * max);
   },
 
