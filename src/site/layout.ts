@@ -21,7 +21,7 @@ export const appMarkup = `
     </div>
   </section>
   <aside class="class-panel">
-    <div class="panel"><div class="eyebrow">CLASS PALETTE</div><div class="tree"><b>World</b><span id="worldClass"></span><b>Actor</b></div><div id="palette"></div><button id="select" class="selection-button">Select / inspect</button><p class="small">Choose a class, then click the world to create an object. Hold Shift to keep placing. New Actor subclasses appear here after Apply code.</p></div>
+    <div class="panel"><div class="eyebrow">CLASS PALETTE</div><div class="tree"><b>World</b><span id="worldClass"></span><b>Actor</b></div><div id="palette"></div><button id="select" class="selection-button" aria-pressed="false">Select / inspect</button><p class="small" id="activeTool" aria-live="polite"></p><p class="small">Choose a class, then click or tap the world as many times as you like. Choose another class or Select / inspect to switch tools. New Actor subclasses appear here after Apply code.</p></div>
     <div class="panel inspect-panel"><div class="eyebrow">OBJECT INSPECTOR</div><div id="inspector"><p class="small">Select an actor in the world to see its state and invoke a method.</p></div></div>
     <div class="panel" id="soundsPanel" hidden><div class="eyebrow">SOUNDS</div>
     <p class="small">Built-in eat sound and your own short recordings. Recording begins only when you click Record.</p>
