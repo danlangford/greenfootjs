@@ -354,7 +354,7 @@ class Crab extends Actor {
       {
         title: "Record a new sound",
         detail:
-          "Use the Sounds panel to record a short sound (up to three seconds). Allow microphone access when prompted, preview it, trim the start or end, and save it with a name such as crunch. It stays on this device.",
+          "Use the Sounds panel to record a short sound (up to three seconds). Allow microphone access when prompted, preview the waveform, adjust the trim start or end, and save it with a name such as crunch. It stays on this device.",
       },
       {
         title: "Use your recording",

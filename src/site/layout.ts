@@ -28,6 +28,7 @@ export const appMarkup = `
     <label class="small">Saved sounds <select id="soundChoice"></select></label><button id="playSound">Preview</button><button id="deleteSound">Delete recording</button>
     <button id="recordSound">Record</button><button id="stopRecording" disabled>Stop recording</button>
     <div id="trimSound" hidden>
+      <canvas id="recordingWaveform" class="recording-waveform" width="480" height="132" role="img" aria-label="Recording waveform"></canvas><p class="small">The shaded area is what you will save. Adjust the start and end below.</p>
       <label class="small">Start (seconds) <input id="trimStart" type="number" min="0" step="0.05" value="0"></label>
       <label class="small">End (seconds) <input id="trimEnd" type="number" min="0" step="0.05"></label>
       <button id="previewRecording">Preview trim</button>
