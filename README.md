@@ -64,3 +64,9 @@ npm run preview
 ## Deployment
 
 Pages is configured to build from GitHub Actions. The `.github/workflows/static_pages.yml` workflow tests and builds PRs, then deploys successful pushes to `master` using GitHub's built-in token. Relative asset URLs and service-worker scope support project Pages hosting at `/greenfootjs/`.
+
+### Runtime compatibility notes
+
+Compared with the maintained upstream Greenfoot implementation, Greenstep transfers actors when they are added to a different world and ignores removals by a different world. It deliberately rejects duplicate addition to the same world instead of silently ignoring it. Invalid coordinates are rejected before changing ownership; actors remain bounded and coordinates snap to whole cells. World queries without a constructor return Actor[]; passing an actor class narrows the returned type.
+
+Collision behavior is a teaching-oriented approximation, not image-accurate Greenfoot geometry. Greenstep represents actor contact with circular radii in world units; offset lookups test the target circle at a point, while getObjectsAt matches exact actor centers. Upstream has image-dependent spatial collision checks, including cell-size conversion, rotation and optionally unbounded worlds. Greenstep currently supports bounded worlds, and its render sizes do not determine collision radii. Those compatibility differences remain deliberate until a lesson or a future scoped audit warrants richer geometry.

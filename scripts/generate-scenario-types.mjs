@@ -14,6 +14,7 @@ const options = {
   moduleResolution: ts.ModuleResolutionKind.Bundler,
   allowImportingTsExtensions: true,
   declaration: true,
+  stripInternal: true,
   emitDeclarationOnly: true,
   noEmitOnError: true,
   rootDir: root,
