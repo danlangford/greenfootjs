@@ -1,3 +1,4 @@
+import { spaceLesson } from "./space.ts";
 import { predatorLesson } from "./predators.ts";
 import type { Milestone } from "./progress.ts";
 
@@ -11,6 +12,8 @@ export type Lesson = {
   saveWorld?: boolean;
   sounds?: boolean;
   steering?: boolean;
+  fire?: boolean;
+  theme?: "space";
   source: string;
   steps: {
     title: string;
@@ -374,4 +377,5 @@ class Crab extends Actor {
     ],
   },
   predatorLesson,
+  spaceLesson,
 ];

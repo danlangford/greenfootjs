@@ -12,11 +12,13 @@ export function installSteering(
   canvas: HTMLCanvasElement,
   left: HTMLButtonElement,
   right: HTMLButtonElement,
+  fire: HTMLButtonElement,
   send: (key: string, down: boolean) => void,
 ) {
   const buttons = new Map([
     ["left", left],
     ["right", right],
+    ["space", fire],
   ]);
   const held = new HeldKeys((key, down) => {
     buttons.get(key)?.classList.toggle("held", down);

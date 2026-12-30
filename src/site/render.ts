@@ -15,6 +15,36 @@ function ellipse(
 }
 function drawSprite(ctx: CanvasRenderingContext2D, sprite: string) {
   // Original vector illustrations, not copied Greenfoot artwork.
+  if (sprite === "rocket") {
+    ctx.fillStyle = "#dce9ee";
+    ctx.beginPath();
+    ctx.moveTo(23, 0);
+    ctx.lineTo(-13, -12);
+    ctx.lineTo(-10, 0);
+    ctx.lineTo(-13, 12);
+    ctx.closePath();
+    ctx.fill();
+    ellipse(ctx, 6, 0, 5, 5, "#539ccc");
+    return;
+  }
+  if (sprite === "asteroid") {
+    ctx.fillStyle = "#827a83";
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const angle = (i * Math.PI * 2) / 9;
+      const radius = i % 2 === 0 ? 20 : 15;
+      ctx.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ellipse(ctx, -5, -4, 5, 4, "#524954");
+    ellipse(ctx, 7, 6, 3, 3, "#524954");
+    return;
+  }
+  if (sprite === "shot") {
+    ellipse(ctx, 0, 0, 10, 3, "#ffdf75");
+    return;
+  }
   if (sprite === "leaf") {
     ctx.fillStyle = "#468849";
     ctx.beginPath();
@@ -111,6 +141,7 @@ export function drawWorld(
   canvas: HTMLCanvasElement,
   state: WorldState | undefined,
   selected: number | null,
+  theme?: "space",
 ) {
   const ctx = canvas.getContext("2d")!;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -122,7 +153,20 @@ export function drawWorld(
   const { width, height, cellSize } = state;
   const sx = canvas.width / width,
     sy = canvas.height / height;
-  if (cellSize > 1) {
+  if (theme === "space") {
+    ctx.fillStyle = "#15243b";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < 95; i++) {
+      ellipse(
+        ctx,
+        (i * 113.57) % canvas.width,
+        (i * 79.63) % canvas.height,
+        1,
+        1,
+        "#dce9ee88",
+      );
+    }
+  } else if (cellSize > 1) {
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         ctx.fillStyle = (x + y) % 2 ? "#b7d6a1" : "#c6e0ad";
@@ -174,7 +218,18 @@ export function drawWorld(
     }
     ctx.rotate((actor.rotation * Math.PI) / 180);
     ctx.scale(scale, scale);
-    drawSprite(ctx, actor.sprite);
+    if (actor.text !== undefined) {
+      ctx.font = "bold 23px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const width = ctx.measureText(actor.text).width + 18;
+      ctx.fillStyle = "#f6f0d4";
+      ctx.fillRect(-width / 2, -16, width, 32);
+      ctx.fillStyle = "#173d35";
+      ctx.fillText(actor.text, 0, 0);
+    } else {
+      drawSprite(ctx, actor.sprite);
+    }
     ctx.restore();
   }
 }

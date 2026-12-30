@@ -10,6 +10,7 @@ export type ActorState = {
   rotation: number;
   sprite: string;
   radius: number;
+  text?: string;
 };
 
 let nextId = 1;
@@ -23,6 +24,7 @@ export class Actor {
   private rotation = 0;
   protected sprite = "actor";
   protected radius = 0.35;
+  private displayText: string | undefined;
 
   /** A subclass overrides this to say what it does on each turn. */
   act(): void {}
@@ -141,6 +143,12 @@ export class Actor {
 
   setImage(sprite: string): void {
     this.sprite = sprite;
+    this.displayText = undefined;
+  }
+
+  /** Display text on this actor (a small alternative to a text image). */
+  setText(text: string): void {
+    this.displayText = text;
   }
 
   intersects(other: Actor): boolean {
@@ -168,6 +176,7 @@ export class Actor {
       rotation: this.rotation,
       sprite: this.sprite,
       radius: this.radius,
+      ...(this.displayText !== undefined ? { text: this.displayText } : {}),
     };
   }
 }

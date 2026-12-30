@@ -16,7 +16,9 @@ The GitHub repository and Pages path remain `greenfootjs`. The [2012 CoffeeScrip
 
 * **Lesson 5: Add a wandering enemy** — author a Lobster, detect a crab, compare random turning each Act with a 10% chance, use signed symmetric angles, avoid edges, and save/play a world.
 
-The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](https://www.greenfoot.org/doc/tut-1), [Writing code](https://www.greenfoot.org/doc/tut-2), [Detecting and removing actors](https://www.greenfoot.org/doc/tut-3), [Saving worlds and sound](https://www.greenfoot.org/doc/tut-4), and [Adding a randomly moving enemy](https://www.greenfoot.org/doc/tut-5). The lesson text, runtime and vector sprites in Greenstep are independently authored; no original Java code, images, or tutorial prose are bundled in the new app. The original Greenfoot engine uses GPLv2 with Classpath Exception. Greenstep is not affiliated with the original project.
+* **Lesson 6: Connect objects and keep score** — connect a Shot to the existing Counter via its World, private field, typed getter, and a call on another instance. Greenstep uses a small text-display method on Actor instead of porting GreenfootImage.
+
+The reference teaching sequence is Greenfoot's [Interacting with Greenfoot](https://www.greenfoot.org/doc/tut-1), [Writing code](https://www.greenfoot.org/doc/tut-2), [Detecting and removing actors](https://www.greenfoot.org/doc/tut-3), [Saving worlds and sound](https://www.greenfoot.org/doc/tut-4), [Adding a randomly moving enemy](https://www.greenfoot.org/doc/tut-5), and [Accessing one object from another](https://www.greenfoot.org/doc/howto-1). The lesson text, runtime and vector sprites in Greenstep are independently authored; no original Java code, images, or tutorial prose are bundled in the new app. The original Greenfoot engine uses GPLv2 with Classpath Exception. Greenstep is not affiliated with the original project.
 
 ## Where the code lives
 
