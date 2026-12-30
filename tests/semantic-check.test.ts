@@ -8,7 +8,7 @@ import { lessons } from "../src/lessons/lessons.ts";
 import { predatorLesson } from "../src/lessons/predators.ts";
 import { saveWorldSource } from "../src/site/save-world.ts";
 
-test("all five starter lessons and a real completed predator scenario pass browser strict checking", () => {
+test("all six starter lessons and a real completed predator scenario pass browser strict checking", () => {
   for (const lesson of lessons) {
     assert.deepEqual(semanticDiagnostics(lesson.source), [], lesson.title);
   }

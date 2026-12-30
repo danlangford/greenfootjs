@@ -194,7 +194,7 @@ function updateWorld(newState: WorldState) {
   if (selected !== null && !state.actors.some((a) => a.id === selected)) {
     selected = null;
   }
-  drawWorld(canvas, state, selected);
+  drawWorld(canvas, state, selected, lesson.theme);
   $("worldInfo").textContent =
     state.width +
     " × " +
@@ -298,7 +298,7 @@ function choosePlacement(kind: string | null) {
 }
 function selectActor(actor: ActorState | undefined) {
   selected = actor?.id ?? null;
-  drawWorld(canvas, state, selected);
+  drawWorld(canvas, state, selected, lesson.theme);
   updateInspector();
 }
 let lastInspected: number | null = null;
@@ -401,6 +401,7 @@ const steering = installSteering(
   canvas,
   $<HTMLButtonElement>("steerLeft"),
   $<HTMLButtonElement>("steerRight"),
+  $<HTMLButtonElement>("fire"),
   (key, down) => {
     if (worker) {
       void command({ type: "key", key, down }).catch(() => {});
@@ -458,7 +459,7 @@ async function resetWorld(code: string, applied: boolean) {
   selected = null;
   lastInspected = null;
   state = undefined;
-  drawWorld(canvas, undefined, null);
+  drawWorld(canvas, undefined, null, lesson.theme);
   updateInspector();
   createWorker();
   const classNames = [
@@ -688,7 +689,7 @@ function renderPalette(classNames: string[]) {
       b.onclick = () => {
         selected = null;
         choosePlacement(kind);
-        drawWorld(canvas, state, selected);
+        drawWorld(canvas, state, selected, lesson.theme);
         updateInspector();
       };
       return b;
@@ -704,13 +705,19 @@ function renderLesson(next: Lesson) {
   selected = null;
   lastInspected = null;
   actorMethods = {};
-  drawWorld(canvas, undefined, null);
+  drawWorld(canvas, undefined, null, lesson.theme);
   updateInspector();
   stopRecording();
   lesson = next;
   $("saveWorld").hidden = !lesson.saveWorld;
   $("soundsPanel").hidden = !lesson.sounds;
-  $("steering").hidden = !lesson.steering;
+  $("steering").hidden = !lesson.steering && !lesson.fire;
+  $("steerLeft").hidden = !lesson.steering;
+  $("steerRight").hidden = !lesson.steering;
+  $("fire").hidden = !lesson.fire;
+  $("steerHelp").textContent = lesson.fire
+    ? 'Hold Fire (Space) to shoot, or use Space when the world is focused. The code checks Greenfoot.isKeyDown("space").'
+    : 'Press and hold to steer. Same as Greenfoot.isKeyDown("left") or Greenfoot.isKeyDown("right").';
   save("lesson", lesson.id);
   setCodeStatus("");
   $("lessonTabs").replaceChildren(
